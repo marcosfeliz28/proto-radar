@@ -5,7 +5,7 @@ Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no 
 ## ORD-013 · Conectar el panel nuevo al motor
 - Estado: ENTREGADA, pendiente de revisión de Claude y prueba de Marcos en iPhone.
 - Fecha: 11 de diciembre de 2026 (America/La_Paz).
-- Rama `chatgpt/RDR-010-panel` desde main `5e034cd6805cc1571c33a8397f5c8fe65a2f3578`; SHA final remoto verificado `4bcfb8f69bac62221cae4d3601c5bb6866e5a915`. No fusionada.
+- Rama `chatgpt/RDR-010-panel` desde main `5e034cd6805cc1571c33a8397f5c8fe65a2f3578`; commit de código y ocho capturas probado `4bcfb8f69bac62221cae4d3601c5bb6866e5a915`; SHA final remoto verificado `e8dccbd021a5d8e004aff630951618f591a17764`. No fusionada.
 - `/next/`, `/next/app.js` y `/next/style.css` se sirven desde el radar con cabeceras y control de Host; `/` y el panel actual no se modificaron. Las cuatro vistas leen `/api/state`, `/api/history`, `/api/episodes` y `/api/results` en modo servidor. La maqueta estática conserva fixtures solo al abrirse con servidor estático.
 - Prueba de navegador en Google Chrome 158, Windows: 2/2 pruebas específicas, cuatro vistas, ocho PNG a 390 y 1280 px en `docs/evidencia/RDR-010/`. Consola limpia, solicitudes solo al propio origen y 0 fixtures en el recorrido normal. Se comprobaron filtro, `offset`, refresco sin solapar, estados operativos y última actualización con antigüedad al perder conexión; la copia queda desactivada cuando no corresponde. La maqueta estática se verificó aparte.
 - Suite completa WSL Ubuntu sobre el árbol final: 234 registradas, 0 fallos, 8 omitidas por falta de Playwright Python/Chromium funcional (7 del panel anterior y 1 de este panel). Pruebas existentes modificadas: ninguna.
