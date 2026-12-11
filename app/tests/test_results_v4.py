@@ -48,8 +48,10 @@ class ResultsV4Tests(unittest.TestCase):
                        [values.get(name) for name in fields] + [json.dumps(values)])
         return values
 
-    def request(self, path):
+    def request(self, path, market_ms=None):
         scanner = StubScanner()
+        if market_ms is not None:
+            scanner.state['server_now_ms'] = market_ms
         server = make_server(self.cfg, scanner, self.store)
         worker = threading.Thread(target=server.serve_forever, daemon=True)
         worker.start()
@@ -231,6 +233,18 @@ class ResultsV4Tests(unittest.TestCase):
         self.assertEqual(self.request('/api/results?since=9&until=1')[0], 400)
         self.assertEqual(self.request('/api/outcomes')[0], 200)
         self.assertEqual(self.request('/api/stats')[0], 200)
+
+    def test_http_categories_use_market_clock(self):
+        market_ms = self.now + 3_600_000
+        self.add('CLOCK', self.now - 3_000_000, market_deadline_ms=self.now + 1_000)
+        status, episodes = self.request('/api/episodes', market_ms=market_ms)
+        self.assertEqual(status, 200)
+        self.assertEqual(episodes['generated_ms'], market_ms)
+        self.assertEqual(episodes['episodes'][0]['category'], 'vencido_pendiente')
+        status, results = self.request('/api/results', market_ms=market_ms)
+        self.assertEqual(status, 200)
+        self.assertEqual(results['generated_ms'], market_ms)
+        self.assertEqual(results['coverage']['vencido_pendiente'], 1)
 
 
 if __name__ == '__main__':

@@ -1,14 +1,14 @@
 {
   "/api/episodes": {
     "schema": 1,
-    "generated_ms": 1797003777260,
+    "generated_ms": 1797004029393,
     "data_mode": "simulated",
     "total": 1,
     "episodes": [
       {
-        "id": "PUMPUSDT:1797003599999",
+        "id": "PUMPUSDT:1797003899999",
         "symbol": "PUMPUSDT",
-        "opened_ms": 1797003777135,
+        "opened_ms": 1797004029308,
         "entry": 1.241757,
         "stop": 1.3058,
         "risk": 0.06404300000000007,
@@ -22,11 +22,11 @@
         "cost_pct": 0.14,
         "track_hours": 24.0,
         "strategy_version": "short-pump-1",
-        "market_deadline_ms": 1797090177135,
-        "recovery_deadline_ms": 1797111777135,
+        "market_deadline_ms": 1797090429308,
+        "recovery_deadline_ms": 1797112029308,
         "category": "en_curso",
         "coverage": {
-          "through_ms": 1797003777134,
+          "through_ms": 1797004029307,
           "status": "pending_initial",
           "reason": "initial_trades_not_fetched",
           "attempts": 0,
@@ -73,14 +73,14 @@
   },
   "/api/results": {
     "schema": 1,
-    "generated_ms": 1797003777264,
+    "generated_ms": 1797004029397,
     "data_mode": "simulated",
     "cohort": {
       "basis": "episodes_by_opened",
       "since_ms": null,
       "until_ms": null,
-      "oldest_opened_ms": 1797003777135,
-      "newest_opened_ms": 1797003777135,
+      "oldest_opened_ms": 1797004029308,
+      "newest_opened_ms": 1797004029308,
       "retention_days": 30,
       "mixed_config": false,
       "config_groups": [

@@ -95,6 +95,13 @@ def make_handler(scanner, store, port, cfg=None):
     static_cache = {}
     instance_id = secrets.token_hex(16)  # distinto incluso tras reinicios en el mismo segundo
 
+    def market_now_ms():
+        state = scanner.snapshot()
+        market_ms = state.get('server_now_ms')
+        if market_ms is None:
+            market_ms = time.time() * 1000 + state.get('clock_offset_ms', 0)
+        return int(market_ms)
+
     def static(path):
         name, mime = STATIC[path]
         file = WEB / name
@@ -199,7 +206,7 @@ def make_handler(scanner, store, port, cfg=None):
                     symbol = symbol.upper()
                     if not symbol or len(symbol) > 20 or not symbol.isalnum():
                         raise BadRequest('symbol inválido')
-                body = store.episodes_v4(int(time.time() * 1000),
+                body = store.episodes_v4(market_now_ms(),
                                          limit=_int(query, 'limit', 100, 1, 500),
                                          offset=_int(query, 'offset', 0, 0, 10 ** 9),
                                          category=category, symbol=symbol, data_mode=data_mode)
@@ -209,7 +216,7 @@ def make_handler(scanner, store, port, cfg=None):
                 until = _int(query, 'until', None, 0, 10 ** 14)
                 if since is not None and until is not None and since > until:
                     raise BadRequest('since posterior a until')
-                body = store.results_v4(int(time.time() * 1000), cfg,
+                body = store.results_v4(market_now_ms(), cfg,
                                         since=since, until=until, data_mode=data_mode)
                 return self.reply(200, json.dumps(body, allow_nan=False).encode())
             return self.error(404, 'No encontrado')
