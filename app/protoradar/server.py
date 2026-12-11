@@ -22,6 +22,9 @@ STATIC = {
     '/': ('index.html', 'text/html; charset=utf-8'),
     '/app.js': ('app.js', 'text/javascript; charset=utf-8'),
     '/style.css': ('style.css', 'text/css; charset=utf-8'),
+    '/next/': ('next/index.html', 'text/html; charset=utf-8'),
+    '/next/app.js': ('next/app.js', 'text/javascript; charset=utf-8'),
+    '/next/style.css': ('next/style.css', 'text/css; charset=utf-8'),
     '/favicon.svg': ('favicon.svg', 'image/svg+xml'),
 }
 SECURITY_HEADERS = {
@@ -109,6 +112,9 @@ def make_handler(scanner, store, port, cfg=None):
         cached = static_cache.get(path)
         if not cached or cached[0] != mtime:
             data = file.read_bytes()
+            if path == '/next/':
+                # El panel servido por el radar nunca debe recurrir a fixtures.
+                data = data.replace(b'<html ', b'<html data-radar-api="true" ', 1)
             cached = (mtime, data, '"' + hashlib.sha256(data).hexdigest()[:16] + '"')
             static_cache[path] = cached
         return cached[1], mime, cached[2]

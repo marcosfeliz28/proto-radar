@@ -336,6 +336,10 @@ class Store:
             if sample < len(complete):
                 notes.append(f'{name.upper()}: {len(complete) - sample} episodios completados sin política cerrada y R neto finito.')
         excursions = [o for o in complete if _finite(o.get('mfe_r')) and _finite(o.get('mae_r'))]
+        excluded_excursions = len(complete) - len(excursions)
+        if excluded_excursions:
+            episode_label = 'episodio completado' if excluded_excursions == 1 else 'episodios completados'
+            notes.append(f'Excursiones: {excluded_excursions} {episode_label} sin MFE y MAE finitos.')
         opened = [o['opened'] for o, _ in cohort]
         conditions = ['status=?']
         arguments = [CONFIRMED]
