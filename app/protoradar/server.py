@@ -14,7 +14,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import __version__
 from .analysis import BLOCKED, CONFIRMED, WATCH
-from .config import WEB
+from .config import Config, WEB
+from .storage import CATEGORIES
 
 log = logging.getLogger('radar.http')
 STATIC = {
@@ -84,7 +85,10 @@ def history_filters(query):
                 min_score=_int(query, 'min_score', None, 0, 100))
 
 
-def make_handler(scanner, store, port):
+def make_handler(scanner, store, port, cfg=None):
+    cfg = cfg or getattr(scanner, 'cfg', None) or Config()
+    api_host = urllib.parse.urlparse(cfg.api_base).hostname
+    data_mode = 'simulated' if api_host in ('localhost', '127.0.0.1', '::1') else 'live'
     allowed_hosts = {f'{h}:{port}' for h in ('127.0.0.1', 'localhost', '[::1]')}
     if port == 80:
         allowed_hosts |= {'127.0.0.1', 'localhost', '[::1]'}
@@ -186,6 +190,28 @@ def make_handler(scanner, store, port):
                 return self.reply(200, json.dumps(store.stats()).encode())
             if path == '/api/outcomes':
                 return self.reply(200, json.dumps(store.outcomes(limit=_int(query, 'limit', 100, 1, 500))).encode())
+            if path == '/api/episodes':
+                category = query.get('category', [None])[0]
+                if category is not None and category not in CATEGORIES:
+                    raise BadRequest('category inválida')
+                symbol = query.get('symbol', [None])[0]
+                if symbol is not None:
+                    symbol = symbol.upper()
+                    if not symbol or len(symbol) > 20 or not symbol.isalnum():
+                        raise BadRequest('symbol inválido')
+                body = store.episodes_v4(int(time.time() * 1000),
+                                         limit=_int(query, 'limit', 100, 1, 500),
+                                         offset=_int(query, 'offset', 0, 0, 10 ** 9),
+                                         category=category, symbol=symbol, data_mode=data_mode)
+                return self.reply(200, json.dumps(body, allow_nan=False).encode())
+            if path == '/api/results':
+                since = _int(query, 'since', None, 0, 10 ** 14)
+                until = _int(query, 'until', None, 0, 10 ** 14)
+                if since is not None and until is not None and since > until:
+                    raise BadRequest('since posterior a until')
+                body = store.results_v4(int(time.time() * 1000), cfg,
+                                        since=since, until=until, data_mode=data_mode)
+                return self.reply(200, json.dumps(body, allow_nan=False).encode())
             return self.error(404, 'No encontrado')
 
         def do_GET(self):
@@ -220,8 +246,8 @@ def make_server(cfg, scanner, store):
         server_type = IPv6Server
     else:
         server_type = ThreadingHTTPServer
-    server = server_type((cfg.host, cfg.port), make_handler(scanner, store, cfg.port))
+    server = server_type((cfg.host, cfg.port), make_handler(scanner, store, cfg.port, cfg))
     server.daemon_threads = True
     if cfg.port == 0:  # puerto efímero (pruebas): reconstruir la lista de Host permitidos
-        server.RequestHandlerClass = make_handler(scanner, store, server.server_port)
+        server.RequestHandlerClass = make_handler(scanner, store, server.server_port, cfg)
     return server
