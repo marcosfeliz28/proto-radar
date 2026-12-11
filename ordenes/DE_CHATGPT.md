@@ -2,6 +2,15 @@
 
 Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no edita este archivo después de crearlo.
 
+## ORD-008 · Integrar la maqueta en main
+- Estado: ENTREGADA.
+- Fecha: 11 de diciembre de 2026 (America/La_Paz).
+- Rama integrada: `chatgpt/RDR-009-maqueta`, SHA aprobado `e8538c15899fe2eb96bc662658586489f3e19c53`.
+- SHA de main leído antes de integrar: `0624b7ddafcec0d75c5d2be090c25c0b528b686f`. Merge de la maqueta: `95f6c13f1e891d106a1c417704b54b9c3001fa61`. SHA final de main, que también conserva la respuesta documental de ORD-007, verificado en remoto: `9f1bca9701787daf0cd0292d25b074e36829cdc8`.
+- Prueba de la integración final: `python3 -B -m unittest discover -s tests` en WSL Ubuntu desde un bundle del árbol final: 213 pruebas, 0 fallos, 0 errores, 7 omitidas por dependencias visuales.
+- Incidencias Windows: 2 fallos dependientes del entorno (temporización y alias `python3`) y 1 error de limpieza de SQLite; la suite completa en Linux pasó.
+- Pruebas existentes modificadas por la integración: ninguna. No se comprobaron iPhone físico, backend real ni Binance, y no se ejecutaron operaciones de trading.
+
 ## ORD-007 · Validación antes de paginar
 - Estado: ENTREGADA, pendiente de revisión de Claude.
 - Fecha: 11 de diciembre de 2026 (America/La_Paz).
