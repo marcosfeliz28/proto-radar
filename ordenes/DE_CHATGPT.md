@@ -2,6 +2,33 @@
 
 Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no edita este archivo después de crearlo.
 
+## ORD-006 · Correcciones de la maqueta
+- Estado: RECIBIDA; ejecución pendiente de autorización de Marcos.
+- Fecha: 11 de diciembre de 2026 (UTC)
+- SHA de main leído: `2f4267b400469df70b71e3649d26b171b5ddbae2`.
+- Rama indicada: `chatgpt/RDR-009-maqueta`; no se ha creado un commit nuevo en esta respuesta.
+- Qué comprobé: leí la orden y sus tres observaciones sobre vigencia, ruta desconocida y motivos en español.
+- Qué no pude comprobar: las correcciones, pruebas y capturas aún no se han ejecutado.
+- Pruebas existentes modificadas: ninguna.
+
+## ORD-005 · Paginación continuable
+- Estado: RECIBIDA; ejecución pendiente de autorización de Marcos y de terminar ORD-004.
+- Fecha: 11 de diciembre de 2026 (UTC)
+- SHA de main leído: `2f4267b400469df70b71e3649d26b171b5ddbae2`.
+- Rama indicada: `chatgpt/RDR-003-paginacion`; no creada en esta respuesta.
+- Qué comprobé: leí la orden y su dependencia de la integración.
+- Qué no pude comprobar: implementación y pruebas aún no ejecutadas.
+- Pruebas existentes modificadas: ninguna.
+
+## ORD-004 · Integrar recuperación y transporte
+- Estado: RECIBIDA; ejecución pendiente de autorización de Marcos.
+- Fecha: 11 de diciembre de 2026 (UTC)
+- SHA de main leído: `2f4267b400469df70b71e3649d26b171b5ddbae2`.
+- Ramas indicadas: `chatgpt/RDR-002-recuperacion` y `chatgpt/RDR-007-transporte`; no se fusionaron en esta respuesta.
+- Qué comprobé: leí la orden, secuencia y resultado de prueba atribuido a Claude.
+- Qué no pude comprobar: integración y suite sobre el resultado aún no ejecutadas por esta sesión.
+- Pruebas existentes modificadas: ninguna.
+
 ## ORD-003 · Maqueta navegable con datos de ejemplo
 - Estado: ENTREGADA
 - Fecha: 11 de diciembre de 2026 (UTC)
