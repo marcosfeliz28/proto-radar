@@ -1,0 +1,16 @@
+Windows, checkout aislado:
+  python -m unittest tests.test_pagination_v4 -q
+  Ran 9 tests; OK.
+
+Linux (WSL Ubuntu-24.04), mismo commit mediante git bundle:
+  cd app && python3 -m unittest discover -s tests -q
+  Ran 222 tests in 119.747s; OK (skipped=7).
+
+Reproducción local del guion RDR-000: ver repro_cobertura.salida.txt.
+Sin credenciales, órdenes de trading ni conexiones al proveedor.
+
+Windows: la suite completa no es verde por tres limitaciones del entorno
+preexistentes (alias python3 ausente, bloqueo de archivo SQLite al limpiar
+temporales y precisión del reloj para una aserción de 22 ms). También se
+detectó una aserción de razón de cobertura heredada que se corrigió en esta
+rama sin relajar el cierre por límite de fuente.

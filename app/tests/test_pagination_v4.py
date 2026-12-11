@@ -44,15 +44,18 @@ class PaginationV4Tests(unittest.TestCase):
 
     def run_pages(self, scanner, restart=False):
         sizes = []
+        flat_bars = [[BASE + (i + 1) * STEP, '100', '100', '100', '100',
+                      '1', BASE + (i + 2) * STEP - 1] for i in range(100)]
         for _ in range(40):
             before = len(scanner.client.calls)
-            scanner.track({}, scanner.client.now_ms())
+            scanner.track({'TESTUSDT': flat_bars}, scanner.client.now_ms())
             sizes.append(len(json.dumps(self.store.outcomes()[0]).encode()))
             self.assertLessEqual(len(scanner.client.calls) - before, 2)
             packet = self.store.outcomes()[0].get('entry_coverage', {})
             self.assertNotIn('trades', packet)
             if packet.get('complete') or self.store.outcomes()[0]['closed'] is not None:
                 break
+            scanner.client.timestamp += 60_000
             if restart:
                 self.store = Store(self.path)
                 scanner = Scanner(scanner.cfg, scanner.client, self.store)
@@ -84,10 +87,12 @@ class PaginationV4Tests(unittest.TestCase):
                                   packet['terminal_reason']), (pages, count, terminal))
                 self.assertTrue(o['metric_valid'])
                 reference = new_outcome(self.row())
-                advance(reference, [], self.now, initial_coverage=dict(
+                advance(reference, flat_bars := [[BASE + (i + 1) * STEP, '100',
+                    '100', '100', '100', '1', BASE + (i + 2) * STEP - 1]
+                    for i in range(100)], initial_coverage=dict(
                     start_ms=self.opened, end_ms=BASE + STEP - 1,
-                    asof_ms=self.now, complete=True, terminal_reason=terminal,
-                    trades=trades, page_count=pages))
+                    asof_ms=scanner.client.now_ms(), complete=True, terminal_reason=terminal,
+                    trades=trades, page_count=pages), now_ms=scanner.client.now_ms())
                 self.assertEqual((o['result'], o['mfe_r'], o['mae_r'], o['tp_hit']),
                                  (reference['result'], reference['mfe_r'],
                                   reference['mae_r'], reference['tp_hit']))
