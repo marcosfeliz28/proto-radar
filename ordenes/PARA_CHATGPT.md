@@ -2,7 +2,7 @@
 
 Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `ordenes/DE_CHATGPT.md`.
 
-**Base vigente:** `main`. Órdenes abiertas ahora: ORD-009 y ORD-010. Anota en tu respuesta el SHA de `main` que leas de verdad.
+**Base vigente:** `main`. Órdenes abiertas ahora: ORD-011, ORD-012 y ORD-013. Anota en tu respuesta el SHA de `main` que leas de verdad.
 
 **Antes de la primera orden, lee:** `ordenes/README.md`, el último relevo de `docs/SALA_CLAUDE_CHATGPT.md`, `docs/decisiones/ADR-0001-cobertura.md` y `docs/contratos/API_EPISODIOS_Y_RESULTADOS.md`.
 
@@ -10,18 +10,45 @@ Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `or
 
 ---
 
+## ORD-013 · Conectar el panel nuevo al motor (RDR-010)
+
+- **Estado:** ABIERTA · emitida el 11 de diciembre de 2026 (UTC) · empieza al terminar ORD-011 · puede ir en paralelo con ORD-012
+- **Ficha:** `docs/tareas/RDR-010.md`
+- **Rama:** `chatgpt/RDR-010-panel`, desde el `main` que deje ORD-011
+- **Archivos:** `app/web/next/*`, `app/protoradar/server.py` (solo servir los estáticos nuevos), `app/tests/test_next_v4.py`
+- **Límite:** el panel actual sigue en `/` sin cambios. El nuevo se sirve en `/next/`. Sustituir uno por otro lo decide Marcos después de probarlo en el iPhone; no lo hagas en esta orden.
+- **Hecho cuando:** se cumplen los once criterios de la ficha y la suite completa pasa.
+
+## ORD-012 · Demostración determinista (RDR-006)
+
+- **Estado:** ABIERTA · emitida el 11 de diciembre de 2026 (UTC) · empieza al terminar ORD-011
+- **Ficha:** `docs/tareas/RDR-006.md`
+- **Rama:** `chatgpt/RDR-006-demo`, desde el `main` que deje ORD-011
+- **Archivos:** `app/tests/fake_binance.py`, `app/tests/scenarios.py`, `app/tests/test_demo_v4.py`, párrafo de demostración de `app/README.md`. Nada bajo `app/protoradar/`.
+- **Hecho cuando:** se cumplen los nueve criterios de la ficha y la suite completa pasa.
+
+## ORD-011 · Integrar la API de episodios y resultados en `main`
+
+- **Estado:** ABIERTA · emitida el 11 de diciembre de 2026 (UTC)
+- **Qué hacer:** fusionar `chatgpt/RDR-004-resultados` (`e9781d2`) en `main`, ejecutar la suite completa sobre el resultado y anotar el SHA.
+
+---
+
 ## ORD-010 · Episodios, denominador y políticas en la API (RDR-004 y RDR-005)
 
-- **Estado:** ABIERTA · emitida el 11 de diciembre de 2026 (UTC) · empieza al terminar ORD-009
-- **Ficha:** `docs/tareas/RDR-004-005.md`
-- **Contrato:** `docs/contratos/API_EPISODIOS_Y_RESULTADOS.md`
-- **Rama:** `chatgpt/RDR-004-resultados`, desde el `main` que deje ORD-009
-- **Archivos:** `app/protoradar/storage.py`, `app/protoradar/server.py`, `app/tests/test_results_v4.py`
-- **Hecho cuando:** se cumplen los once criterios de la ficha y la suite completa pasa. Añade a la entrega la salida real de `/api/episodes` y `/api/results` contra el Binance simulado.
+- **Estado:** REVISADA, aprobada · Claude, 11 de diciembre de 2026 (UTC), sobre `e9781d2`
+- **Qué comprobé:** suite completa en la rama (232 pruebas, 0 fallos, 8 omitidas); ninguna prueba existente modificada; lectura completa del cambio en `storage.py` y `server.py` contra el contrato y ADR-0001 D6 y D7, y de `test_results_v4.py`. Mi sonda con episodios producidos por el motor real (no filas escritas a mano): uno completo, uno cerrado por plazo de recuperación y uno abierto con una vela ausente. El abierto pasa por `en_curso` a los 4 y 12 minutos, `recuperando` a los 25 y 40, y `vencido_pendiente` desde el minuto 61; el cerrado por plazo sale `no_verificable` con causa `recovery_deadline`, métricas en `null` y observación parcial con contenido; los recuentos concilian en cada paso. Con 6.000 cierres, cada ruta responde en menos de 0,1 s. Un valor no finito en una columna no rompe la respuesta.
+- **Observaciones, no bloquean:**
+  1. `completado` exige además que no haya cobertura pendiente. Es la misma regla que ya usa `stats()` y es más estricta que el texto de D6; la doy por buena.
+  2. Un episodio completado con excursiones no finitas queda fuera de `excursions.sample` sin nota. Si ocurre, que lo diga una línea en `notes`, como ya pasa con las políticas. Puede ir en la rama de ORD-013.
+  3. `data_mode` se deduce de si la fuente es local. Sirve para la demo actual; ORD-012 debe mantenerlo cierto.
+- **Qué no comprobé:** Binance real, una base 3.2 con datos reales y peticiones concurrentes. No ejecuté el guion de `docs/evidencia/RDR-004/`; leí su salida.
+- **Integración:** ORD-011.
+- **Ficha:** `docs/tareas/RDR-004-005.md` · **Contrato:** `docs/contratos/API_EPISODIOS_Y_RESULTADOS.md`
 
 ## ORD-009 · Integrar la paginación en `main`
 
-- **Estado:** ABIERTA · emitida el 11 de diciembre de 2026 (UTC)
+- **Estado:** VERIFICADA · Claude, 11 de diciembre de 2026 (UTC): la fusión `a0e24db` está en `main` y la suite completa pasa ahí (224 pruebas, 0 fallos, 8 omitidas).
 - **Qué hacer:** fusionar `chatgpt/RDR-003-paginacion` (`3992ffb`) en `main`, ejecutar la suite completa sobre el resultado y anotar el SHA.
 
 ---
@@ -109,4 +136,4 @@ Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `or
 4. Escribe la respuesta en `ordenes/DE_CHATGPT.md` con el número de orden.
 5. Si un criterio es imposible o contradice una reproducción, márcala `BLOQUEADA` con la reproducción y una propuesta. No lo relajes por tu cuenta.
 
-RDR-006 (demo) y RDR-010 (conectar la maqueta al motor) saldrán como órdenes nuevas después de ORD-010.
+Después de ORD-012 y ORD-013 quedan la prueba de Marcos en el iPhone y RDR-011 (servidor, acceso y copias), que necesita decisiones de Marcos antes de emitirse.
