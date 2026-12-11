@@ -21,3 +21,15 @@ python -B -m unittest tests.test_next_v4 -v
 ```
 
 En Linux (Ubuntu 24.04 en WSL), `python3 -B -m unittest discover -s tests -v` informó 234 pruebas, 0 fallos y 8 omitidas. Las omisiones corresponden a 7 pruebas de Chromium del panel actual y 1 de este panel por falta de Playwright Python en ese entorno. En Windows pasaron las 2 pruebas específicas de RDR-010 con Chromium. En un recorrido aparte con el servidor estático de Python, Chromium mostró la etiqueta de ejemplo y el escenario vacío al cambiar el selector. Todas las peticiones de datos de ese recorrido fueron a fixtures. Se revisaron las capturas generadas. Queda pendiente la prueba en un iPhone real.
+
+
+## ORD-014 · Episodio recién abierto
+
+| Seguimiento | Captura |
+|---|---|
+| Móvil emulado, 390 × 844 | [PUMPUSDT en curso](390-seguimiento-ord014.png) |
+| Escritorio, 1280 × 960 | [PUMPUSDT en curso y observación parcial](1280-seguimiento-ord014.png) |
+
+Chrome 158.0.8127.108 en Windows, con Playwright y los dos servidores en localhost. `Scanner.scan_once()` abrió PUMPUSDT al analizar el proveedor simulado. `/api/episodes` entregó el episodio en `en_curso` con `coverage.reason=initial_trades_not_fetched`, que Seguimiento muestra como «Operaciones iniciales pendientes de descarga». Los demás episodios de estas capturas se prepararon en la base SQLite temporal para recorrer cobertura, paginación y resultados. En escritorio, la observación parcial muestra «0,5 R» y «0,1 R».
+
+El recorrido dirigido comprobó Detalle con «1,25 R» y «0,14 %», la nota de excursiones en Resultados y las cuatro vistas sin desbordamiento horizontal, errores de consola durante la navegación normal, peticiones a fixtures ni peticiones fuera del origen local. Para reproducirlo, usa los comandos anteriores con `RADAR_NEXT_EVIDENCE` apuntando a un directorio temporal. Las capturas se revisaron visualmente. Sigue pendiente la prueba en un iPhone real.
