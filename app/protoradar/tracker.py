@@ -7,6 +7,7 @@ supuesto explícito de stop primero cuando el orden es ambiguo.
 from __future__ import annotations
 
 import math
+import hashlib
 
 from .analysis import STRATEGY_VERSION
 from .config import Config
@@ -241,6 +242,69 @@ def _initial_trades(o, packet, trades):
             return _finish(o, o['targets'][2], timestamp, 'TP3')
     o['coverage_through_ms'] = o['entry_boundary_end_ms']
     return o
+
+
+def new_entry_coverage(o, asof_ms):
+    end = o.get('entry_boundary_end_ms', (o['opened'] // CANDLE_MS + 1) * CANDLE_MS - 1)
+    return dict(version=4, start_ms=o['opened'], end_ms=end,
+                next_id=None, page_count=0, trade_count=0, first_id=None, last_id=None,
+                first_trade_ms=None, last_trade_ms=None, price_min=None, price_max=None,
+                digest='', complete=False, terminal_reason=None, asof_ms=asof_ms)
+
+
+def consume_entry_page(o, packet, trades, asof_ms, terminal_reason=None):
+    """Apply one validated contiguous page, retaining only a compact checkpoint."""
+    for trade in trades:
+        trade_id, timestamp, raw_price = trade['a'], trade['T'], trade['p']
+        price = float(raw_price)
+        packet['digest'] = hashlib.sha256(
+            (packet['digest'] + f'|{trade_id}:{timestamp}:{raw_price}').encode('utf-8')
+        ).hexdigest()
+        packet['trade_count'] += 1
+        if packet['first_id'] is None:
+            packet['first_id'], packet['first_trade_ms'] = trade_id, timestamp
+        packet['last_id'], packet['last_trade_ms'] = trade_id, timestamp
+        packet['next_id'] = trade_id + 1
+        packet['price_min'] = price if packet['price_min'] is None else min(packet['price_min'], price)
+        packet['price_max'] = price if packet['price_max'] is None else max(packet['price_max'], price)
+        o['coverage_through_ms'] = timestamp
+        o['last_close'] = price
+        o['mae_r'] = round(max(o['mae_r'], (price - o['entry']) / o['risk']), 6)
+        o['mfe_r'] = round(max(o['mfe_r'], (o['entry'] - price) / o['risk']), 6)
+        if price >= o['stop']:
+            for index in (1, 2, 3):
+                _policy_exit(o, index, price, timestamp, 'STOP')
+            result = 'STOP' if not o['tp_hit'] else f"TP{o['tp_hit']}+STOP"
+            packet.update(complete=True, terminal_reason='outcome_decided', asof_ms=asof_ms)
+            _covered(o)
+            _finish(o, price, timestamp, result)
+            break
+        for index, target in enumerate(o['targets'], 1):
+            if price <= target:
+                o['tp_hit'] = max(o['tp_hit'], index)
+                _policy_exit(o, index, target, timestamp, f'TP{index}')
+        if o['tp_hit'] >= 3:
+            packet.update(complete=True, terminal_reason='outcome_decided', asof_ms=asof_ms)
+            _covered(o)
+            _finish(o, o['targets'][2], timestamp, 'TP3')
+            break
+    packet['page_count'] += 1
+    packet['asof_ms'] = asof_ms
+    if o.get('closed') is None and terminal_reason:
+        packet.update(complete=True, terminal_reason=terminal_reason)
+    if packet['complete']:
+        o['initial_coverage_done'] = True
+        o['initial_coverage_evidence'] = dict(method='aggTrades', **{
+            key: packet[key] for key in ('start_ms', 'end_ms', 'asof_ms', 'trade_count',
+                'first_id', 'last_id', 'first_trade_ms', 'last_trade_ms', 'terminal_reason',
+                'page_count', 'digest')})
+        o['last_candle'] = o['entry_boundary_end_ms']
+        if o.get('closed') is None:
+            o['coverage_through_ms'] = o['entry_boundary_end_ms']
+            if packet['trade_count'] == 0:
+                o['last_close'] = o['entry']
+            _covered(o)
+    return packet
 
 
 def _candle_map(klines, after, before):

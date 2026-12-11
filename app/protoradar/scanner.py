@@ -12,7 +12,8 @@ from . import __version__
 from .analysis import CONFIRMED, analyze, has_pump
 from .binance import ApiError, RateLimited
 from .notify import outcome_message, signal_message
-from .tracker import advance, close_unverifiable, initialize_recovery
+from .tracker import (advance, close_unverifiable, initialize_recovery,
+                      new_entry_coverage, consume_entry_page)
 
 log = logging.getLogger('radar.scan')
 STALE_TICKER_MS = 10 * 60 * 1000
@@ -233,8 +234,7 @@ class Scanner:
         """
         start = int(o['opened'])
         end = (start // CANDLE_MS + 1) * CANDLE_MS - 1
-        packet = o.setdefault('entry_coverage', dict(start_ms=start, end_ms=end,
-                              asof_ms=asof_ms, complete=False, trades=[], page_count=0))
+        packet = o.setdefault('entry_coverage', new_entry_coverage(o, asof_ms))
         if packet.get('start_ms') != start or packet.get('end_ms') != end:
             raise ApiError('Límites persistidos de entrada no válidos')
         params = dict(symbol=o['symbol'], limit=TRADE_PAGE_SIZE)
@@ -247,8 +247,7 @@ class Scanner:
         if len(page) > TRADE_PAGE_SIZE:
             raise ApiError('Página aggTrades demasiado grande')
         previous_id = self._exact_integer(next_id) - 1 if next_id is not None else None
-        trades = packet.get('trades', [])
-        previous_time = int(trades[-1]['T']) if trades else None
+        previous_time = packet.get('last_trade_ms')
         accepted = []
         past_end = False
         for item in page:
@@ -268,18 +267,58 @@ class Scanner:
                 past_end = True
             else:
                 accepted.append(dict(a=trade_id, T=timestamp, p=str(item['p'])))
-        packet['trades'] = trades + accepted
-        packet['page_count'] = int(packet.get('page_count', 0)) + 1
-        packet['asof_ms'] = asof_ms
-        if page:
-            packet['next_id'] = previous_id + 1
-        complete = past_end or len(page) < TRADE_PAGE_SIZE
-        packet['complete'] = complete
-        packet['reason'] = '' if complete else 'pagination_pending'
-        if complete:
-            packet['terminal_reason'] = ('past_end' if past_end else
-                                         'empty_page' if not page else 'short_page')
+        terminal_reason = ('past_end' if past_end else 'empty_page' if not page else
+                           'short_page' if len(page) < TRADE_PAGE_SIZE else None)
+        consume_entry_page(o, packet, accepted, asof_ms, terminal_reason)
         return packet
+
+    def _migrate_entry_coverage(self, o, asof_ms):
+        """Replay a validated 3.2 checkpoint once; invalid legacy data restarts."""
+        old = o.get('entry_coverage')
+        if not isinstance(old, dict) or 'trades' not in old:
+            return
+        packet = new_entry_coverage(o, asof_ms)
+        try:
+            if (old.get('start_ms') != packet['start_ms'] or
+                    old.get('end_ms') != packet['end_ms']):
+                raise ValueError('interval')
+            raw = old['trades']
+            if not isinstance(raw, list):
+                raise ValueError('trades')
+            accepted = []
+            previous_id = previous_time = None
+            for item in raw:
+                trade_id = self._exact_integer(item['a'])
+                timestamp = self._exact_integer(item['T'])
+                price = str(item['p'])
+                value = float(price)
+                if (trade_id < 0 or not packet['start_ms'] <= timestamp <= packet['end_ms']
+                        or not math.isfinite(value) or value <= 0
+                        or previous_id is not None and trade_id != previous_id + 1
+                        or previous_time is not None and timestamp < previous_time):
+                    raise ValueError('sequence')
+                accepted.append(dict(a=trade_id, T=timestamp, p=price))
+                previous_id, previous_time = trade_id, timestamp
+            count = self._exact_integer(old.get('page_count', 0))
+            if count < 0 or (accepted and count == 0):
+                raise ValueError('pages')
+            next_id = old.get('next_id')
+            if next_id is not None and (not accepted or self._exact_integer(next_id) != previous_id + 1):
+                raise ValueError('cursor')
+            if old.get('complete') and old.get('terminal_reason') not in ('short_page', 'empty_page', 'past_end'):
+                raise ValueError('terminal')
+            # Replay through the same processor but retain the legacy page count.
+            if accepted or old.get('complete'):
+                consume_entry_page(o, packet, accepted, asof_ms,
+                    old.get('terminal_reason') if old.get('complete') else None)
+            packet['page_count'] = count
+            if packet['complete'] and o.get('initial_coverage_evidence'):
+                o['initial_coverage_evidence']['page_count'] = count
+            o['entry_coverage'] = packet
+        except (KeyError, TypeError, ValueError, OverflowError):
+            if old.get('complete') and old.get('terminal_reason') not in ('short_page', 'empty_page', 'past_end'):
+                o['coverage_reason'] = 'initial_terminal_proof_missing'
+            o['entry_coverage'] = packet
 
     def track(self, klines_by_symbol, now_ms, *, allow_fetch=True):
         """Recupera cobertura hasta su plazo operativo, con presupuesto explícito.
@@ -344,20 +383,17 @@ class Scanner:
                     needs_initial = (opened % CANDLE_MS != 0 and
                                      int(o.get('last_candle', opened - 1)) < initial_end)
                     if needs_initial and initial_end < asof_ms:
+                        self._migrate_entry_coverage(o, asof_ms)
                         packet = o.get('entry_coverage')
                         blocked_reason = None
-                        while not (packet and packet.get('complete')):
+                        while o.get('closed') is None and not (packet and packet.get('complete')):
                             if asof_ms > o['initial_source_limit_ms']:
-                                packet = o.setdefault('entry_coverage', dict(start_ms=opened,
-                                    end_ms=initial_end, asof_ms=asof_ms, complete=False, trades=[], page_count=0))
-                                packet['reason'] = 'trade_history_unavailable'
-                                advance(o, [], asof_ms, track_hours,
-                                        initial_coverage=packet, coverage_asof_ms=asof_ms,
-                                        finalize_missing=True)
+                                close_unverifiable(o, asof_ms, 'initial_source_limit',
+                                                   o.get('coverage_reason') if o.get('coverage_reason') == 'initial_terminal_proof_missing' else 'trade_history_unavailable')
                                 break
-                            if packet and packet.get('page_count', 0) >= self.cfg.track_trade_pages:
-                                packet['reason'] = 'trade_page_limit'
-                                mark_pending('trade_page_limit')
+                            if packet and packet.get('page_count', 0) >= self.cfg.track_trade_page_ceiling:
+                                close_unverifiable(o, asof_ms, 'initial_page_ceiling',
+                                                   'trade_page_ceiling')
                                 break
                             blocked_reason = fetch_block()
                             if blocked_reason is not None:
@@ -365,11 +401,14 @@ class Scanner:
                             extra += 1
                             requests_for_item += 1
                             packet = self._entry_page(o, asof_ms)
+                            if (o.get('closed') is None and not packet['complete'] and
+                                    packet['page_count'] >= self.cfg.track_trade_page_ceiling):
+                                close_unverifiable(o, asof_ms, 'initial_page_ceiling',
+                                                   'trade_page_ceiling')
+                                break
                         if o.get('closed') is None:
-                            advance(o, [], asof_ms, track_hours,
-                                    initial_coverage=packet, coverage_asof_ms=asof_ms)
-                            if blocked_reason is not None and not o.get('initial_coverage_done'):
-                                mark_pending(blocked_reason)
+                            if not o.get('initial_coverage_done'):
+                                mark_pending(blocked_reason or 'initial_pagination_incomplete')
                     # Nada de una vela anterior a la observación se usa mientras
                     # el comienzo del recorrido no tenga evidencia verificable.
                     initial_done = (not needs_initial or
@@ -432,7 +471,7 @@ class Scanner:
             packet = o.get('entry_coverage') or {}
             progressed = ((o['last_candle'] is not None and before['last_candle'] is not None
                            and o['last_candle'] > before['last_candle'])
-                          or len(packet.get('trades', [])) > len(previous_packet.get('trades', []))
+                          or packet.get('trade_count', 0) > previous_packet.get('trade_count', 0)
                           or (packet.get('complete') and not previous_packet.get('complete')))
             attempted = requests_for_item > int(paused_here)
             if attempted:

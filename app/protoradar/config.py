@@ -101,7 +101,8 @@ class Config:
     track_hours: int = 24          # horas de seguimiento MFE/MAE por señal
     recovery_grace_hours: int = 6  # plazo adicional para recuperar datos dentro del horizonte
     track_max: int = 10            # máximo de peticiones extra de seguimiento por ciclo
-    track_trade_pages: int = 20    # límite persistido de páginas aggTrades por entrada
+    track_trade_page_ceiling: int = 500
+    obsolete_trade_pages: bool = False
     telegram_token: str = ''
     telegram_chat: str = ''
     log_level: str = 'INFO'
@@ -118,11 +119,14 @@ class Config:
     @property
     def warnings(self) -> tuple[str, ...]:
         """Combinaciones válidas que pueden dejar el radar sin confirmaciones."""
+        warnings = []
+        if self.obsolete_trade_pages:
+            warnings.append('TRACK_TRADE_PAGES está obsoleta y se ignora; use TRACK_TRADE_PAGE_CEILING.')
         if self.rr_target == 1 and self.min_net_rr >= 1 and self.cost_pct > 0:
-            return ('RR_TARGET=1 y MIN_NET_RR>=1 con costes positivos pueden bloquear '
+            warnings.append('RR_TARGET=1 y MIN_NET_RR>=1 con costes positivos pueden bloquear '
                     'todas las confirmaciones: el TP1 bruto es 1R antes de costes. '
-                    'Revise conscientemente el objetivo o el piso neto.',)
-        return ()
+                    'Revise conscientemente el objetivo o el piso neto.')
+        return tuple(warnings)
 
     def with_overrides(self, **changes) -> 'Config':
         return replace(self, **{k: v for k, v in changes.items() if v is not None})
@@ -190,7 +194,8 @@ class Config:
             track_hours=_number(env, 'TRACK_HOURS', d.track_hours, 1, 168, int),
             recovery_grace_hours=_number(env, 'RECOVERY_GRACE_HOURS', d.recovery_grace_hours, 1, 72, int),
             track_max=_number(env, 'TRACK_MAX', d.track_max, 0, 30, int),
-            track_trade_pages=_number(env, 'TRACK_TRADE_PAGES', d.track_trade_pages, 1, 200, int),
+            track_trade_page_ceiling=_number(env, 'TRACK_TRADE_PAGE_CEILING', d.track_trade_page_ceiling, 20, 2000, int),
+            obsolete_trade_pages='TRACK_TRADE_PAGES' in env,
             telegram_token=token,
             telegram_chat=chat,
             log_level=level,

@@ -1,0 +1,7 @@
+Simulación local: python docs/evidencia/RDR-000/repro_cobertura.py
+N1 vela 3 ausente, TRACK_HOURS=1, 80 h: ('DATOS_INCOMPLETOS', 'gap', 'candles_unavailable', False, None, {'/fapi/v1/klines': 8}, 0)
+N2 19999 a 3h (None, 'complete', None) a 26h ('EXPIRADA', 'complete', None) final 50h ('EXPIRADA', 'complete', None, True, 20) {'/fapi/v1/aggTrades': 20, '/fapi/v1/klines': 286}
+N2 20000 a 3h (None, 'complete', None) a 26h ('EXPIRADA', 'complete', None) final 50h ('EXPIRADA', 'complete', None, True, 21) {'/fapi/v1/aggTrades': 21, '/fapi/v1/klines': 286}
+N2 20001 a 3h (None, 'complete', None) a 26h ('EXPIRADA', 'complete', None) final 50h ('EXPIRADA', 'complete', None, True, 21) {'/fapi/v1/aggTrades': 21, '/fapi/v1/klines': 286}
+
+No se consultó Binance real. La semántica de fromId contra el proveedor real queda pendiente.
