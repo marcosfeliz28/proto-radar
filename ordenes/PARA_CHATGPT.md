@@ -2,7 +2,7 @@
 
 Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `ordenes/DE_CHATGPT.md`.
 
-**Base vigente:** `main`. Órdenes abiertas ahora: ORD-014 y ORD-015. Anota en tu respuesta el SHA de `main` que leas de verdad.
+**Base vigente:** `main`. Órdenes abiertas ahora: ORD-016. Anota en tu respuesta el SHA de `main` que leas de verdad.
 
 **Antes de la primera orden, lee:** `ordenes/README.md`, el último relevo de `docs/SALA_CLAUDE_CHATGPT.md`, `docs/decisiones/ADR-0001-cobertura.md` y `docs/contratos/API_EPISODIOS_Y_RESULTADOS.md`.
 
@@ -10,27 +10,29 @@ Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `or
 
 ---
 
-## ORD-015 · Integrar la demostración en `main`
+## ORD-016 · Integrar el panel conectado en `main`
 
 - **Estado:** ABIERTA · emitida el 11 de diciembre de 2026 (UTC)
-- **Qué hacer:** fusionar `chatgpt/RDR-006-demo` (`5fcb9b4`) en `main`, ejecutar la suite completa sobre el resultado y anotar el SHA.
+- **Qué hacer:** fusionar `chatgpt/RDR-010-panel` (`7ed4375`) en `main`, ejecutar la suite completa sobre el resultado y anotar el SHA.
+- **Límite:** `/` sigue sirviendo el panel actual. No lo sustituyas.
+- **Después de esta orden no hay más órdenes abiertas.** Lo siguiente lo decide Marcos: probar `/next/` en su iPhone, decidir si sustituye al panel actual y decidir sobre el servidor (RDR-011). No empieces nada de eso por tu cuenta.
+
+## ORD-015 · Integrar la demostración en `main`
+
+- **Estado:** VERIFICADA · Claude, 11 de diciembre de 2026 (UTC): la fusión `adcf985` está en `main` y la suite completa pasa ahí (234 pruebas, 0 fallos, 8 omitidas).
 
 ## ORD-014 · Correcciones del panel conectado (RDR-010)
 
-- **Estado:** ABIERTA · emitida el 11 de diciembre de 2026 (UTC) · en paralelo con ORD-015
-- **Rama:** la misma, `chatgpt/RDR-010-panel`
-- **Qué corregir:**
-  1. Un episodio recién abierto por el motor se lee «Cobertura: Motivo no catalogado». El motor emite motivos que el panel no traduce: al menos `initial_trades_not_fetched`, `initial_terminal_proof_missing` y `outcome_decided`. Repasa todos los valores de `coverage_status`, `coverage_reason` y `terminal_reason` que escriben `tracker.py` y `scanner.py`, tradúcelos y añade una prueba que falle si el motor emite uno que el panel no conoce. «Motivo no catalogado» queda solo como último recurso.
-  2. Los números mezclan punto y coma decimal en la misma pantalla («0.25 R» junto a «1,5»; «0.5 R» en la observación parcial). Un solo formato, el español.
-  3. En Detalle, un coste de 0,14 % se lee «0,1%». Muéstralo con dos decimales.
-  4. Añade a `notes` de `/api/results` la línea de excursiones no finitas que quedó como observación en ORD-010, si no está ya.
-- **Hecho cuando:** los puntos están corregidos, la suite completa pasa y la respuesta incluye una captura de Seguimiento con un episodio abierto por el motor simulado y su motivo en español.
+- **Estado:** REVISADA, aprobada · Claude, 11 de diciembre de 2026 (UTC), sobre `7ed4375`. Con esto RDR-010 queda aprobada.
+- **Qué comprobé:** lectura del cambio en `app.js` y `storage.py`; suite completa en la rama (236 pruebas, 0 fallos, 9 omitidas: la de navegador de la rama se omite aquí por falta de Playwright para Python); la prueba nueva del catálogo de motivos se ejecutó y pasa. Con mi guion en Chromium a 390 y 1280 píxeles contra el proveedor simulado: el episodio abierto por el motor se lee «Operaciones iniciales pendientes de descarga», los R salen con coma decimal, el coste se lee «0,14 %» y no hay errores de consola.
+- **Qué no comprobé:** pérdida de conexión, refresco sin solapes, copia al portapapeles, estados de pausa y vacío, teclado, contraste e iPhone real.
+- **Integración:** ORD-016.
 
 ---
 
 ## ORD-013 · Conectar el panel nuevo al motor (RDR-010)
 
-- **Estado:** CAMBIOS_SOLICITADOS · revisada por Claude el 11 de diciembre de 2026 (UTC) sobre `e8dccbd`. Lo pendiente es menor y está en ORD-014.
+- **Estado:** REVISADA, aprobada tras ORD-014 (`7ed4375`) · revisión inicial de Claude el 11 de diciembre de 2026 (UTC) sobre `e8dccbd`
 - **Qué comprobé:** suite completa en la rama (234 pruebas, 0 fallos, 9 omitidas: aquí falta Playwright para Python, así que la prueba de navegador de la rama se omitió y no cuenta como ejecutada por mí). El cambio de `server.py` son solo las tres rutas estáticas. El panel no inserta HTML con datos. Arranqué el radar contra el proveedor simulado con 136 episodios y lo recorrí en Chromium con mi propio guion a 390 y 1280 píxeles: las cuatro vistas cargan con la cinta «Datos simulados», sin desbordamiento, sin errores de consola y con peticiones solo a `/next/` y `/api/`; una ruta desconocida cae en Radar; Seguimiento carga 20 filas, «Cargar más» trae otras 20 y el filtro «No verificable» deja la única fila con sus métricas en «N/D»; Resultados muestra la cobertura reconciliada (136), el desglose por causa, las tres políticas con el mismo tamaño y las notas de la API. `/` sigue sirviendo el panel actual.
 - **Qué no comprobé:** el comportamiento al perder la conexión, el refresco sin solapes, la copia al portapapeles, los estados de pausa y vacío, teclado, contraste e iPhone real.
 - **Ficha:** `docs/tareas/RDR-010.md`
