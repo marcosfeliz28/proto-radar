@@ -1,0 +1,19 @@
+{
+  "data_mode": "fixture",
+  "status": "Conectado",
+  "updated": 1800003600,
+  "server_now_ms": 1800003600000,
+  "interval": 60,
+  "universe": 482,
+  "scanned": 24,
+  "errors": 0,
+  "api_paused": false,
+  "pause_until": 0,
+  "tracking": 8,
+  "rows": [
+    {"symbol":"PUMPUSDT","candle":1800000000000,"observed":1800003480000,"status":"CONFIRMACION TECNICA","score":88,"grade":"A","live":1.243,"day":31.0,"m15":-1.8,"h1":-4.2,"h4":-8.1,"rsi":37.4,"rvol":3.24,"pull":-4.4,"atr_pct":1.8,"funding":0.01,"oi":3.4,"oi_value":25000000,"spread":0.02,"volume":50000000,"stop":1.31,"riskpct":5.39,"targets":[1.176,1.109,1.042],"rr_target":2,"min_net_rr":1,"selected_net_rr":1.16,"cost_pct":0.14,"next_funding":1800014400000,"reasons":["Ruptura del soporte de 1 h","Volumen por encima de su referencia"],"warnings":["Movimiento diario elevado"],"blocks":[],"breakdown":[["Pump reciente",20],["Pérdida de impulso",18],["Ruptura",25],["Volumen",15],["Funding",10]],"series":[1.00,1.03,1.08,1.18,1.30,1.28,1.26,1.24],"data_complete":true,"actionable":true,"track_hours":24},
+    {"symbol":"WATCHUSDT","candle":1799999700000,"observed":1800003180000,"status":"VIGILANCIA","score":72,"grade":"B","live":2.49,"day":26.0,"m15":-0.5,"h1":-1.8,"h4":-2.1,"rsi":48.2,"rvol":2.31,"pull":-4.2,"atr_pct":1.2,"funding":0.005,"oi":1.9,"oi_value":18000000,"spread":0.03,"volume":34200000,"stop":2.67,"riskpct":7.23,"targets":[2.31,2.13,1.95],"rr_target":2,"min_net_rr":1,"selected_net_rr":0.88,"cost_pct":0.14,"next_funding":1800014400000,"reasons":["Pump reciente","Retroceso ordenado"],"warnings":["Falta ruptura del soporte"],"blocks":[],"breakdown":[["Pump reciente",20],["Pérdida de impulso",17],["Ruptura",0],["Volumen",15],["Funding",10]],"series":[2.0,2.08,2.21,2.38,2.60,2.57,2.53,2.49],"data_complete":true,"actionable":true,"track_hours":24},
+    {"symbol":"SQUEEZEUSDT","candle":1799999400000,"observed":1800003000000,"status":"BLOQUEADA","score":81,"grade":"A","live":4.82,"day":33.0,"m15":0.2,"h1":-0.7,"h4":-3.0,"rsi":54.0,"rvol":3.0,"pull":-5.8,"atr_pct":2.7,"funding":-0.25,"oi":8.1,"oi_value":42000000,"spread":0.04,"volume":62000000,"stop":5.18,"riskpct":7.47,"targets":[4.46,4.10,3.74],"rr_target":2,"min_net_rr":1,"selected_net_rr":0.92,"cost_pct":0.14,"reasons":["Pump reciente","Volumen elevado"],"warnings":[],"blocks":["Funding extremo: posible riesgo de squeeze"],"breakdown":[["Pump reciente",20],["Pérdida de impulso",13],["Ruptura",13],["Volumen",15],["Funding",-20]],"series":[4.1,4.3,4.6,5.0,5.2,5.0,4.9,4.82],"data_complete":true,"actionable":false,"track_hours":24},
+    {"symbol":"OLDUSDT","candle":1799982000000,"observed":1799985600000,"status":"CONFIRMACION TECNICA","score":85,"grade":"A","live":0.884,"day":18.4,"m15":-0.8,"h1":-3.2,"h4":-6.2,"rsi":39.1,"rvol":2.4,"pull":-4.1,"atr_pct":1.5,"funding":0.01,"oi":1.2,"spread":0.02,"volume":11000000,"stop":0.92,"riskpct":4.1,"targets":[0.848,0.812,0.776],"rr_target":2,"min_net_rr":1,"selected_net_rr":1.1,"cost_pct":0.14,"reasons":["Ruptura anterior"],"warnings":["Observación antigua"],"blocks":[],"breakdown":[["Pump reciente",20],["Pérdida de impulso",18],["Ruptura",22]],"series":[0.94,0.96,0.99,0.95,0.91,0.9,0.89,0.884],"data_complete":true,"actionable":false,"track_hours":24}
+  ]
+}

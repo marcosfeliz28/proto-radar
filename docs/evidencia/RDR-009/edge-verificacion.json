@@ -1,0 +1,463 @@
+{
+  "generatedUtc": "2026-12-11T11:51:51.003Z",
+  "browser": "Edg/158.0.4370.61",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "checkoutHead": "6521cb20614fdc3c53aca598703ea9cb4888766d",
+  "server": "python -m http.server 8765 --bind 127.0.0.1",
+  "emulation": "Edge headless CDP; deviceScaleFactor=1; height=1000; no iPhone real",
+  "results": [
+    {
+      "view": "radar",
+      "width": 320,
+      "file": "radar-320.png",
+      "ready": "complete",
+      "hash": "#radar",
+      "title": "PROTO RADAR · demostración",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "globalOverflow": false,
+      "viewVisible": true,
+      "demoVisible": true,
+      "headingRect": {
+        "left": 12,
+        "right": 204.96875,
+        "width": 192.96875
+      },
+      "offscreenInteractive": [],
+      "requests": [],
+      "externalRequests": [],
+      "unexpectedApplicationRequests": [],
+      "browserImplicitRequests": [],
+      "allowedRequests": true,
+      "consoleErrors": [],
+      "exceptions": []
+    },
+    {
+      "view": "detalle",
+      "width": 320,
+      "file": "detalle-320.png",
+      "ready": "complete",
+      "hash": "#detail/PUMPUSDT",
+      "title": "PROTO RADAR · demostración",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "globalOverflow": false,
+      "viewVisible": true,
+      "demoVisible": true,
+      "headingRect": {
+        "left": 12,
+        "right": 210.25,
+        "width": 198.25
+      },
+      "offscreenInteractive": [],
+      "requests": [],
+      "externalRequests": [],
+      "unexpectedApplicationRequests": [],
+      "browserImplicitRequests": [],
+      "allowedRequests": true,
+      "consoleErrors": [],
+      "exceptions": []
+    },
+    {
+      "view": "seguimiento",
+      "width": 320,
+      "file": "seguimiento-320.png",
+      "ready": "complete",
+      "hash": "#tracking",
+      "title": "PROTO RADAR · demostración",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "globalOverflow": false,
+      "viewVisible": true,
+      "demoVisible": true,
+      "headingRect": {
+        "left": 12,
+        "right": 229.40625,
+        "width": 217.40625
+      },
+      "offscreenInteractive": [],
+      "requests": [],
+      "externalRequests": [],
+      "unexpectedApplicationRequests": [],
+      "browserImplicitRequests": [],
+      "allowedRequests": true,
+      "consoleErrors": [],
+      "exceptions": []
+    },
+    {
+      "view": "resultados",
+      "width": 320,
+      "file": "resultados-320.png",
+      "ready": "complete",
+      "hash": "#results",
+      "title": "PROTO RADAR · demostración",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "globalOverflow": false,
+      "viewVisible": true,
+      "demoVisible": true,
+      "headingRect": {
+        "left": 12,
+        "right": 225.578125,
+        "width": 213.578125
+      },
+      "offscreenInteractive": [],
+      "requests": [],
+      "externalRequests": [],
+      "unexpectedApplicationRequests": [],
+      "browserImplicitRequests": [],
+      "allowedRequests": true,
+      "consoleErrors": [],
+      "exceptions": []
+    },
+    {
+      "view": "radar",
+      "width": 390,
+      "file": "radar-390.png",
+      "ready": "complete",
+      "hash": "#radar",
+      "title": "PROTO RADAR · demostración",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "globalOverflow": false,
+      "viewVisible": true,
+      "demoVisible": true,
+      "headingRect": {
+        "left": 16,
+        "right": 241.015625,
+        "width": 225.015625
+      },
+      "offscreenInteractive": [],
+      "requests": [],
+      "externalRequests": [],
+      "unexpectedApplicationRequests": [],
+      "browserImplicitRequests": [],
+      "allowedRequests": true,
+      "consoleErrors": [],
+      "exceptions": []
+    },
+    {
+      "view": "detalle",
+      "width": 390,
+      "file": "detalle-390.png",
+      "ready": "complete",
+      "hash": "#detail/PUMPUSDT",
+      "title": "PROTO RADAR · demostración",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "globalOverflow": false,
+      "viewVisible": true,
+      "demoVisible": true,
+      "headingRect": {
+        "left": 16,
+        "right": 273.328125,
+        "width": 257.328125
+      },
+      "offscreenInteractive": [],
+      "requests": [],
+      "externalRequests": [],
+      "unexpectedApplicationRequests": [],
+      "browserImplicitRequests": [],
+      "allowedRequests": true,
+      "consoleErrors": [],
+      "exceptions": []
+    },
+    {
+      "view": "seguimiento",
+      "width": 390,
+      "file": "seguimiento-390.png",
+      "ready": "complete",
+      "hash": "#tracking",
+      "title": "PROTO RADAR · demostración",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "globalOverflow": false,
+      "viewVisible": true,
+      "demoVisible": true,
+      "headingRect": {
+        "left": 16,
+        "right": 271.28125,
+        "width": 255.28125
+      },
+      "offscreenInteractive": [],
+      "requests": [],
+      "externalRequests": [],
+      "unexpectedApplicationRequests": [],
+      "browserImplicitRequests": [],
+      "allowedRequests": true,
+      "consoleErrors": [],
+      "exceptions": []
+    },
+    {
+      "view": "resultados",
+      "width": 390,
+      "file": "resultados-390.png",
+      "ready": "complete",
+      "hash": "#results",
+      "title": "PROTO RADAR · demostración",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "globalOverflow": false,
+      "viewVisible": true,
+      "demoVisible": true,
+      "headingRect": {
+        "left": 16,
+        "right": 266.796875,
+        "width": 250.796875
+      },
+      "offscreenInteractive": [],
+      "requests": [],
+      "externalRequests": [],
+      "unexpectedApplicationRequests": [],
+      "browserImplicitRequests": [],
+      "allowedRequests": true,
+      "consoleErrors": [],
+      "exceptions": []
+    },
+    {
+      "view": "radar",
+      "width": 430,
+      "file": "radar-430.png",
+      "ready": "complete",
+      "hash": "#radar",
+      "title": "PROTO RADAR · demostración",
+      "innerWidth": 430,
+      "scrollWidth": 430,
+      "globalOverflow": false,
+      "viewVisible": true,
+      "demoVisible": true,
+      "headingRect": {
+        "left": 16,
+        "right": 268.890625,
+        "width": 252.890625
+      },
+      "offscreenInteractive": [],
+      "requests": [],
+      "externalRequests": [],
+      "unexpectedApplicationRequests": [],
+      "browserImplicitRequests": [],
+      "allowedRequests": true,
+      "consoleErrors": [],
+      "exceptions": []
+    },
+    {
+      "view": "detalle",
+      "width": 430,
+      "file": "detalle-430.png",
+      "ready": "complete",
+      "hash": "#detail/PUMPUSDT",
+      "title": "PROTO RADAR · demostración",
+      "innerWidth": 430,
+      "scrollWidth": 430,
+      "globalOverflow": false,
+      "viewVisible": true,
+      "demoVisible": true,
+      "headingRect": {
+        "left": 16,
+        "right": 305.09375,
+        "width": 289.09375
+      },
+      "offscreenInteractive": [],
+      "requests": [],
+      "externalRequests": [],
+      "unexpectedApplicationRequests": [],
+      "browserImplicitRequests": [],
+      "allowedRequests": true,
+      "consoleErrors": [],
+      "exceptions": []
+    },
+    {
+      "view": "seguimiento",
+      "width": 430,
+      "file": "seguimiento-430.png",
+      "ready": "complete",
+      "hash": "#tracking",
+      "title": "PROTO RADAR · demostración",
+      "innerWidth": 430,
+      "scrollWidth": 430,
+      "globalOverflow": false,
+      "viewVisible": true,
+      "demoVisible": true,
+      "headingRect": {
+        "left": 16,
+        "right": 304.21875,
+        "width": 288.21875
+      },
+      "offscreenInteractive": [],
+      "requests": [],
+      "externalRequests": [],
+      "unexpectedApplicationRequests": [],
+      "browserImplicitRequests": [],
+      "allowedRequests": true,
+      "consoleErrors": [],
+      "exceptions": []
+    },
+    {
+      "view": "resultados",
+      "width": 430,
+      "file": "resultados-430.png",
+      "ready": "complete",
+      "hash": "#results",
+      "title": "PROTO RADAR · demostración",
+      "innerWidth": 430,
+      "scrollWidth": 430,
+      "globalOverflow": false,
+      "viewVisible": true,
+      "demoVisible": true,
+      "headingRect": {
+        "left": 16,
+        "right": 299.15625,
+        "width": 283.15625
+      },
+      "offscreenInteractive": [],
+      "requests": [],
+      "externalRequests": [],
+      "unexpectedApplicationRequests": [],
+      "browserImplicitRequests": [],
+      "allowedRequests": true,
+      "consoleErrors": [],
+      "exceptions": []
+    },
+    {
+      "view": "radar",
+      "width": 1280,
+      "file": "radar-1280.png",
+      "ready": "complete",
+      "hash": "#radar",
+      "title": "PROTO RADAR · demostración",
+      "innerWidth": 1280,
+      "scrollWidth": 1265,
+      "globalOverflow": false,
+      "viewVisible": true,
+      "demoVisible": true,
+      "headingRect": {
+        "left": 281.1875,
+        "right": 667.015625,
+        "width": 385.828125
+      },
+      "offscreenInteractive": [],
+      "requests": [],
+      "externalRequests": [],
+      "unexpectedApplicationRequests": [],
+      "browserImplicitRequests": [],
+      "allowedRequests": true,
+      "consoleErrors": [],
+      "exceptions": []
+    },
+    {
+      "view": "detalle",
+      "width": 1280,
+      "file": "detalle-1280.png",
+      "ready": "complete",
+      "hash": "#detail/PUMPUSDT",
+      "title": "PROTO RADAR · demostración",
+      "innerWidth": 1280,
+      "scrollWidth": 1265,
+      "globalOverflow": false,
+      "viewVisible": true,
+      "demoVisible": true,
+      "headingRect": {
+        "left": 281.1875,
+        "right": 710.5,
+        "width": 429.3125
+      },
+      "offscreenInteractive": [],
+      "requests": [],
+      "externalRequests": [],
+      "unexpectedApplicationRequests": [],
+      "browserImplicitRequests": [],
+      "allowedRequests": true,
+      "consoleErrors": [],
+      "exceptions": []
+    },
+    {
+      "view": "seguimiento",
+      "width": 1280,
+      "file": "seguimiento-1280.png",
+      "ready": "complete",
+      "hash": "#tracking",
+      "title": "PROTO RADAR · demostración",
+      "innerWidth": 1280,
+      "scrollWidth": 1265,
+      "globalOverflow": false,
+      "viewVisible": true,
+      "demoVisible": true,
+      "headingRect": {
+        "left": 281.1875,
+        "right": 788.6875,
+        "width": 507.5
+      },
+      "offscreenInteractive": [],
+      "requests": [],
+      "externalRequests": [],
+      "unexpectedApplicationRequests": [],
+      "browserImplicitRequests": [],
+      "allowedRequests": true,
+      "consoleErrors": [],
+      "exceptions": []
+    },
+    {
+      "view": "resultados",
+      "width": 1280,
+      "file": "resultados-1280.png",
+      "ready": "complete",
+      "hash": "#results",
+      "title": "PROTO RADAR · demostración",
+      "innerWidth": 1280,
+      "scrollWidth": 1265,
+      "globalOverflow": false,
+      "viewVisible": true,
+      "demoVisible": true,
+      "headingRect": {
+        "left": 281.1875,
+        "right": 741.921875,
+        "width": 460.734375
+      },
+      "offscreenInteractive": [],
+      "requests": [],
+      "externalRequests": [],
+      "unexpectedApplicationRequests": [],
+      "browserImplicitRequests": [],
+      "allowedRequests": true,
+      "consoleErrors": [],
+      "exceptions": []
+    }
+  ],
+  "navigation": [
+    {
+      "step": "detalle",
+      "hash": "#detail/PUMPUSDT",
+      "visible": [
+        "view-detail"
+      ]
+    },
+    {
+      "step": "volver",
+      "hash": "#radar",
+      "visible": [
+        "view-radar"
+      ]
+    },
+    {
+      "step": "seguimiento",
+      "hash": "#tracking",
+      "visible": [
+        "view-tracking"
+      ]
+    },
+    {
+      "step": "resultados",
+      "hash": "#results",
+      "visible": [
+        "view-results"
+      ]
+    },
+    {
+      "step": "radar",
+      "hash": "#radar",
+      "visible": [
+        "view-radar"
+      ]
+    }
+  ]
+}
