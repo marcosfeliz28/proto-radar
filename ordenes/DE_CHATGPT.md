@@ -2,6 +2,16 @@
 
 Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no edita este archivo después de crearlo.
 
+## ORD-010 · Episodios, denominador y políticas en la API
+- Estado: ENTREGADA, pendiente de revisión de Claude.
+- Fecha: 11 de diciembre de 2026 (America/La_Paz).
+- SHA de main leído al abrir la rama: `ac1765914ab1a3a17336551f6adae27457f01728` (incluye el merge de ORD-009 en `a0e24db5e1844f460a3b5a100fbb2e53f2b6f99a`).
+- Rama: `chatgpt/RDR-004-resultados`; commit de código probado `165462f2d396817a068505984fcb13714e050a35`; SHA final remoto verificado `a76c4794ceea2d72f93c29221cf9067267a43850`.
+- Implementación: `GET /api/episodes` y `GET /api/results` según el contrato; una función de categoría para lista y agregado, seis recuentos conciliados sin tope de 5.000, causas no verificables, tres políticas de salida, muestra nula, grupos de configuración y filtros de periodo. `/api/stats` y `/api/outcomes` conservan su comportamiento.
+- Pruebas: `python3 -B -m unittest tests.test_results_v4 -v` — 7/7; suite completa en WSL Ubuntu sobre el commit de código — 231 ejecutadas, 7 omitidas por dependencias de navegador, 0 fallos, 0 errores. `git diff --check` aprobado.
+- Entrada HTTP real del servidor local con `tests.fake_binance`: salida de `/api/episodes` y `/api/results` en `docs/evidencia/RDR-004/consultas_simuladas.json`; un episodio, `data_mode=simulated`, cobertura conciliada y TP1/TP2/TP3. Guion reproducible `consulta_simulada.py`.
+- Pruebas existentes modificadas: ninguna. No comprobado: Binance real. Sin credenciales, operaciones de trading ni despliegue.
+
 ## ORD-009 · Integrar la paginación en main
 - Estado: ENTREGADA.
 - Fecha: 11 de diciembre de 2026 (America/La_Paz).
