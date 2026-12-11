@@ -14,13 +14,14 @@ Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no 
 - No comprobado: iPhone físico, backend real ni Binance.
 
 ## ORD-005 · Paginación continuable
-- Estado: RECIBIDA; ejecución pendiente de autorización de Marcos y de terminar ORD-004.
-- Fecha: 11 de diciembre de 2026 (UTC)
-- SHA de main leído: `2f4267b400469df70b71e3649d26b171b5ddbae2`.
-- Rama indicada: `chatgpt/RDR-003-paginacion`; no creada en esta respuesta.
-- Qué comprobé: leí la orden y su dependencia de la integración.
-- Qué no pude comprobar: implementación y pruebas aún no ejecutadas.
-- Pruebas existentes modificadas: ninguna.
+- Estado: ENTREGADA, pendiente de revisión.
+- Fecha: 11 de diciembre de 2026 (America/La_Paz).
+- Rama: `chatgpt/RDR-003-paginacion`, desde `main` integrado en `e41c2dd874c99e0b8fc2485717df893442904086`. SHA final remoto verificado: `079c2d05d4b120ff63d8e601a4e9143a55b8a2d5`.
+- Implementación: procesa cada página de operaciones de forma incremental y guarda cursor, conteos, extremos y digest compacto; continúa tras reinicios y pausas. STOP/TP3 cierran al decidirse, el techo configurable cierra sin esperar 48 h, los paquetes 3.2 en vuelo se migran y `TRACK_TRADE_PAGES` se ignora con aviso.
+- Los 12 criterios de `docs/tareas/RDR-003.md` están documentados y probados con cliente falso. La reproducción RDR-000 confirma 19.999/20.000/20.001 operaciones en 20/21/21 páginas, con métricas válidas; el caso de 60.000 usa 61 páginas y payload menor a 8 KB sin `trades`.
+- Pruebas: `python3 -m unittest tests.test_pagination_v4 -v` — 9 aprobadas; suite completa Linux — 222 ejecutadas, 7 omitidas, 0 fallos y 0 errores. Salidas en `docs/evidencia/RDR-003/repro_cobertura.salida.txt` y `pruebas.txt`.
+- Pruebas existentes modificadas: `app/tests/test_scanner_v32.py`, para actualizar expectativas del formato compacto, el límite antiguo y la razón de cierre cuando el resultado ya está decidido; sin quitar pruebas.
+- No comprobado: `aggTrades/fromId` contra Binance real. Solo se usó simulación local, sin órdenes de trading ni credenciales.
 
 ## ORD-004 · Integrar recuperación y transporte
 - Estado: ENTREGADA
