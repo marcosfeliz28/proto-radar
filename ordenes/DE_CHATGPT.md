@@ -2,6 +2,19 @@
 
 Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no edita este archivo después de crearlo.
 
+## ORD-015 · Integrar la demostración en main
+- Estado: ENTREGADA.
+- Fecha: 11 de diciembre de 2026 (America/La_Paz).
+- SHA de main leído antes de integrar: `bbd151605f360917dcd2ffe290ce7e3f2c237cdf`.
+- Rama aprobada integrada: `chatgpt/RDR-006-demo` en `5fcb9b4a6ee367ec62130c34bca9b7868370b5d5`. Merge sin conflictos `adcf985c775ade3c3ff79556d7bdec3801ff832f`, confirmado por `git ls-remote origin refs/heads/main` después del push.
+- Prueba sobre el merge exacto: `cd app && python3 -B -m unittest discover -s tests -q` en WSL Ubuntu desde un bundle: 234 pruebas, 7 omitidas, 0 fallos, 0 errores.
+- Pruebas existentes modificadas por esta integración: ninguna adicional a la rama aprobada. Solo simulación local; no Binance real, credenciales, trading ni despliegue.
+
+## ORD-014 · Correcciones del panel conectado
+- Estado: EN_CURSO.
+- Fecha: 11 de diciembre de 2026 (America/La_Paz).
+- Rama: `chatgpt/RDR-010-panel`, desde el SHA aprobado para corrección `e8dccbd021a5d8e004aff630951618f591a17764`. Traducciones, formato numérico, coste y nota de excursiones en trabajo; captura y pruebas pendientes. No fusionada.
+
 ## ORD-013 · Conectar el panel nuevo al motor
 - Estado: ENTREGADA, pendiente de revisión de Claude y prueba de Marcos en iPhone.
 - Fecha: 11 de diciembre de 2026 (America/La_Paz).
