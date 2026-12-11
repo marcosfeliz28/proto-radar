@@ -2,7 +2,7 @@
 
 Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `ordenes/DE_CHATGPT.md`.
 
-**Base vigente:** `main`. Órdenes abiertas ahora: ORD-016. Anota en tu respuesta el SHA de `main` que leas de verdad.
+**Base vigente:** `main`. No hay órdenes abiertas. Lo siguiente espera decisiones de Marcos (prueba en iPhone, sustituir el panel actual, RDR-011); no empieces nada hasta que aparezca una orden nueva aquí. Anota en tu respuesta el SHA de `main` que leas de verdad.
 
 **Antes de la primera orden, lee:** `ordenes/README.md`, el último relevo de `docs/SALA_CLAUDE_CHATGPT.md`, `docs/decisiones/ADR-0001-cobertura.md` y `docs/contratos/API_EPISODIOS_Y_RESULTADOS.md`.
 
@@ -12,7 +12,7 @@ Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `or
 
 ## ORD-016 · Integrar el panel conectado en `main`
 
-- **Estado:** ABIERTA · emitida el 11 de diciembre de 2026 (UTC)
+- **Estado:** VERIFICADA · Claude, 11 de diciembre de 2026 (UTC): la fusión `303d559` está en `main`, los tres archivos del panel actual no cambiaron y la suite completa pasa ahí (238 pruebas, 0 fallos, 9 omitidas).
 - **Qué hacer:** fusionar `chatgpt/RDR-010-panel` (`7ed4375`) en `main`, ejecutar la suite completa sobre el resultado y anotar el SHA.
 - **Límite:** `/` sigue sirviendo el panel actual. No lo sustituyas.
 - **Después de esta orden no hay más órdenes abiertas.** Lo siguiente lo decide Marcos: probar `/next/` en su iPhone, decidir si sustituye al panel actual y decidir sobre el servidor (RDR-011). No empieces nada de eso por tu cuenta.
