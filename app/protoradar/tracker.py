@@ -370,6 +370,32 @@ def _full_candle(o, candle):
     return o
 
 
+def validate_outcome(o, now_ms, track_hours):
+    """Normalize tracking inputs or close an invalid or legacy outcome."""
+    entry, risk, stop = (_number(o.get(k)) for k in ('entry', 'risk', 'stop'))
+    if (entry is None or risk is None or stop is None or entry <= 0 or risk <= 0
+            or stop <= entry or not math.isclose(risk, stop - entry, rel_tol=1e-9)):
+        _quality(o, 'invalid')
+        _finish(o, None, now_ms, 'INVALIDA')
+        return None
+    if o.get('outcome_version') not in (2, 3):
+        _quality(o, 'legacy_unverified')
+        _finish(o, None, now_ms, 'LEGACY_NO_VERIFICABLE')
+        return None
+    raw_targets = o.get('targets', [])
+    targets = [_number(x) for x in raw_targets] if isinstance(raw_targets, (list, tuple)) else []
+    opened = _integer(o.get('opened'))
+    hours, costs = _number(o.get('track_hours', track_hours)), _number(o.get('cost_pct'))
+    if (len(targets) != 3 or not all(x is not None and x > 0 for x in targets)
+            or any(a <= b for a, b in zip([entry] + targets, targets))
+            or opened is None or hours is None or hours <= 0 or costs is None or costs < 0):
+        _quality(o, 'invalid')
+        _finish(o, None, now_ms, 'INVALIDA')
+        return None
+    o.update(entry=entry, risk=risk, stop=stop, opened=opened, targets=targets, cost_pct=costs)
+    return hours
+
+
 def advance(o, klines, now_ms, track_hours=24, *, initial_coverage=None,
             coverage_asof_ms=None, finalize_missing=False):
     """Avanza con cobertura contigua y un corte temporal único.
@@ -393,25 +419,10 @@ def advance(o, klines, now_ms, track_hours=24, *, initial_coverage=None,
     if now_ms is None or asof is None:
         raise ValueError('El corte temporal debe ser un entero en ms')
     now_ms = min(now_ms, asof)
-    entry, risk, stop = (_number(o.get(k)) for k in ('entry', 'risk', 'stop'))
-    if (entry is None or risk is None or stop is None or entry <= 0 or risk <= 0
-            or stop <= entry or not math.isclose(risk, stop - entry, rel_tol=1e-9)):
-        _quality(o, 'invalid')
-        return _finish(o, None, now_ms, 'INVALIDA')
-    if o.get('outcome_version') not in (2, 3):
-        _quality(o, 'legacy_unverified')
-        return _finish(o, None, now_ms, 'LEGACY_NO_VERIFICABLE')
-    raw_targets = o.get('targets', [])
-    targets = [_number(x) for x in raw_targets] if isinstance(raw_targets, (list, tuple)) else []
-    opened = _integer(o.get('opened'))
     had_frozen_horizon = 'track_hours' in o
-    hours, costs = _number(o.get('track_hours', track_hours)), _number(o.get('cost_pct'))
-    if (len(targets) != 3 or not all(x is not None and x > 0 for x in targets)
-            or any(a <= b for a, b in zip([entry] + targets, targets))
-            or opened is None or hours is None or hours <= 0 or costs is None or costs < 0):
-        _quality(o, 'invalid')
-        return _finish(o, None, now_ms, 'INVALIDA')
-    o.update(entry=entry, risk=risk, stop=stop, opened=opened, targets=targets, cost_pct=costs)
+    hours = validate_outcome(o, now_ms, track_hours)
+    if hours is None:
+        return o
     _initialize_coverage(o)
     initialize_recovery(o, hours, DEFAULT_RECOVERY_GRACE_HOURS)
     deadline = o['market_deadline_ms']

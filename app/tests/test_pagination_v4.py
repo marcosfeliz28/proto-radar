@@ -4,6 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from protoradar.config import Config
 from protoradar.scanner import Scanner
@@ -69,6 +70,48 @@ class PaginationV4Tests(unittest.TestCase):
         for trade in trades:
             value = hashlib.sha256((value + f"|{trade['a']}:{trade['T']}:{trade['p']}").encode()).hexdigest()
         return value
+
+    def test_invalid_risk_closes_before_requesting_initial_trades(self):
+        for stop in (100.0, 99.0):
+            with self.subTest(stop=stop):
+                store = Store(str(Path(self.temp.name) / f'{stop}.sqlite'))
+                store.init()
+                store.open_outcome(dict(self.row(), stop=stop))
+                client = MemoryClient(self.now, trades={'TESTUSDT': self.trades(50)})
+                scanner = Scanner(Config(), client, store)
+
+                for minute in range(3):
+                    client.timestamp = self.now + minute * 60_000
+                    scanner.track({}, client.timestamp)
+
+                outcome = store.outcomes()[0]
+                self.assertEqual(outcome['result'], 'INVALIDA')
+                self.assertEqual(outcome['closed'], self.now)
+                self.assertFalse(outcome['metric_valid'])
+                self.assertEqual(client.calls, [])
+
+    def test_arithmetic_error_does_not_commit_a_partial_page(self):
+        trades = self.trades(50)
+        scanner = self.start(trades)
+
+        def fail_during_page(outcome, packet, *args):
+            packet['trade_count'] = 1
+            outcome['mfe_r'] = 9
+            raise ZeroDivisionError
+
+        with patch('protoradar.scanner.consume_entry_page', side_effect=fail_during_page):
+            scanner.track({}, self.now)
+
+        outcome = self.store.outcomes()[0]
+        self.assertIsNone(outcome['closed'])
+        self.assertEqual(outcome['coverage_reason'], 'provider_data_error')
+        self.assertEqual(outcome['mfe_r'], 0)
+        self.assertEqual((outcome.get('entry_coverage') or {}).get('trade_count', 0), 0)
+
+        scanner.client.timestamp += 60_000
+        scanner.track({}, scanner.client.timestamp)
+        self.assertEqual(self.store.outcomes()[0]['entry_coverage']['digest'],
+                         self.digest(trades))
 
     def test_boundaries_and_compact_digest(self):
         for count, pages, terminal in ((19_999, 20, 'short_page'),

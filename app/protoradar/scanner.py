@@ -13,7 +13,7 @@ from .analysis import CONFIRMED, analyze, has_pump
 from .binance import ApiError, RateLimited
 from .notify import outcome_message, signal_message
 from .tracker import (advance, close_unverifiable, initialize_recovery,
-                      new_entry_coverage, consume_entry_page)
+                      consume_entry_page, new_entry_coverage, validate_outcome)
 
 log = logging.getLogger('radar.scan')
 STALE_TICKER_MS = 10 * 60 * 1000
@@ -370,11 +370,8 @@ class Scanner:
                         o['data_quality'] = kind
 
             try:
-                if o.get('outcome_version') in (2, 3):
+                if validate_outcome(o, asof_ms, track_hours) is not None:
                     initialize_recovery(o, track_hours, self.cfg.recovery_grace_hours)
-                if 'market_deadline_ms' not in o or o.get('outcome_version') not in (2, 3):
-                    advance(o, [], asof_ms, track_hours, coverage_asof_ms=asof_ms)
-                else:
                     opened = int(o['opened'])
                     terminal_pass = asof_ms >= o['recovery_deadline_ms']
                     next_retry = o['next_retry_ms']
@@ -463,7 +460,11 @@ class Scanner:
                 paused_here = True
                 allow_fetch = False
                 mark_pending('api_pause')
-            except (ApiError, ValueError, TypeError, KeyError, IndexError, OverflowError) as error:
+            except (ApiError, ValueError, TypeError, KeyError, IndexError, ArithmeticError) as error:
+                if isinstance(error, ArithmeticError):
+                    # Discard a partial mutation if arithmetic failed mid-page.
+                    o.clear()
+                    o.update(before)
                 unavailable.add(o['symbol'])
                 mark_pending('provider_data_error')
                 log.debug('Cobertura aplazada de %s: %s', o['symbol'], type(error).__name__)
@@ -486,7 +487,7 @@ class Scanner:
                     close_unverifiable(o, asof_ms, 'recovery_deadline', reason)
                     needs_more = False
                 else:
-                    attempts = o['recovery_attempts'] + 1
+                    attempts = o.get('recovery_attempts', 0) + 1
                     delay_minutes = min(30, 2 ** min(5, attempts - 1))
                     o.update(recovery_attempts=attempts, next_retry_ms=asof_ms + delay_minutes * 60_000)
             if needs_more:
