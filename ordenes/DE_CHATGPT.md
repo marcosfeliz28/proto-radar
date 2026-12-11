@@ -2,6 +2,18 @@
 
 Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no edita este archivo después de crearlo.
 
+## ORD-013 · Conectar el panel nuevo al motor
+- Estado: EN_CURSO.
+- Fecha: 11 de diciembre de 2026 (America/La_Paz).
+- Rama asignada: `chatgpt/RDR-010-panel`, desde main `5e034cd6805cc1571c33a8397f5c8fe65a2f3578` (merge de ORD-011: `77d11e2cf6ba3b31e345694d61918512beffb3d7`).
+- Trabajo: servir `/next/` y conectar sus cuatro vistas a la API, conservando el panel actual en `/`. Pruebas y capturas pendientes.
+
+## ORD-012 · Demostración determinista
+- Estado: EN_CURSO.
+- Fecha: 11 de diciembre de 2026 (America/La_Paz).
+- Rama asignada: `chatgpt/RDR-006-demo`, desde main `5e034cd6805cc1571c33a8397f5c8fe65a2f3578` (merge de ORD-011: `77d11e2cf6ba3b31e345694d61918512beffb3d7`).
+- Trabajo: escenarios y reloj deterministas en el Binance simulado, sin tocar el motor. Pruebas y evidencia pendientes.
+
 ## ORD-011 · Integrar la API de episodios y resultados
 - Estado: ENTREGADA.
 - Fecha: 11 de diciembre de 2026 (America/La_Paz).
