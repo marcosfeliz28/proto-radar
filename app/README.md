@@ -46,6 +46,7 @@ Copie `.env.example` como `.env` y descomente los valores necesarios. Admite com
 | `TRACK_MAX` | 10 | Peticiones REST adicionales de seguimiento por ciclo. |
 | `TRACK_TRADE_PAGES` | 20 | Tope de páginas para cubrir la entrada parcial de cada seguimiento. |
 | `TRACK_HOURS` / `RETENTION_DAYS` | 24 / 30 | Horizonte del modelo y retención. |
+| `RECOVERY_GRACE_HOURS` | 6 | Horas adicionales (1–72) para recuperar datos del horizonte. Se congela al abrir cada seguimiento. |
 | `WEIGHT_LIMIT` / `DATA_LIMIT_5M` | 1200 / 700 | Umbral de peso por minuto y contador propio de datos por 300 s. |
 
 El panel consulta el servidor local cada cinco segundos mientras está visible. Eso no significa un barrido completo cada cinco segundos. Utiliza REST con conexiones persistentes, **sin WebSocket**. El rebote desde el mínimo de 24 h no equivale a medir un pump de 15 minutos en todo el universo.

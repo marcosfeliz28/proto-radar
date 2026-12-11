@@ -5,9 +5,11 @@ import json
 import math
 import sqlite3
 import time
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 OUTCOME_FIELDS = ('symbol', 'candle', 'entry', 'stop', 'risk', 'opened', 'last_candle',
                   'closed', 'result', 'tp_hit', 'mfe_r', 'mae_r', 'score')
 
@@ -30,9 +32,24 @@ class Store:
         with self.connect() as db:
             db.execute('PRAGMA journal_mode=WAL')
             db.execute('PRAGMA synchronous=NORMAL')
+            db.execute('BEGIN IMMEDIATE')
             version = db.execute('PRAGMA user_version').fetchone()[0]
             if version > SCHEMA_VERSION:
                 raise ValueError('Base de datos de una versión más reciente; no se modifica')
+            if version == 3:
+                backup = Path(f'{self.path}.v3.bak')
+                if not backup.exists():
+                    # La segunda conexión lee el último commit (incluido WAL)
+                    # mientras el bloqueo de escritura protege toda la migración.
+                    with NamedTemporaryFile(dir=backup.parent, prefix=f'.{backup.name}.',
+                                            delete=False) as temporary:
+                        snapshot = Path(temporary.name)
+                    try:
+                        with self.connect() as source, closing(sqlite3.connect(snapshot)) as destination:
+                            source.backup(destination)
+                        snapshot.replace(backup)
+                    finally:
+                        snapshot.unlink(missing_ok=True)
             db.execute('CREATE TABLE IF NOT EXISTS signals(symbol TEXT,candle INTEGER,status TEXT,payload TEXT,'
                        'PRIMARY KEY(symbol,candle,status))')
             db.execute('CREATE INDEX IF NOT EXISTS idx_signals_candle ON signals(candle DESC)')
