@@ -138,7 +138,7 @@ class PersistentTransportTests(unittest.TestCase):
             self.assertEqual(c.snapshot()['api_errors'], 0)
             c.close()
 
-    def test_stale_connection_retries_get_under_normal_request_accounting(self):
+    def test_stale_connection_reconnects_get_without_api_error(self):
         def reply(handler, n):
             if n == 2:
                 handler.connection.shutdown(socket.SHUT_RDWR)
@@ -152,7 +152,7 @@ class PersistentTransportTests(unittest.TestCase):
             self.assertEqual(c.get('/x'), {'n': 3})
             self.assertEqual(len(received), 3)
             self.assertEqual(c.snapshot()['api_requests'], 3)
-            self.assertEqual(c.snapshot()['api_errors'], 1)
+            self.assertEqual(c.snapshot()['api_errors'], 0)
             self.assertEqual(c.snapshot()['transport_connections'], 2)
             c.close()
 

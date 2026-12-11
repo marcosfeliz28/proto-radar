@@ -38,6 +38,10 @@ class ApiError(Exception):
     """Respuesta inesperada o fallo de red tras agotar reintentos."""
 
 
+class _StaleConnection(Exception):
+    """Un GET no llegó a recibir respuesta sobre una conexión reutilizada."""
+
+
 class _BufferedResponse(io.BytesIO):
     """Respuesta ya consumida: el socket queda disponible antes de decodificar JSON."""
     def __init__(self, body, headers):
@@ -161,6 +165,7 @@ class _PersistentTransport:
                      (proxy.scheme, proxy.hostname, proxy.port, authorization) if proxy else None)
         if route_key != self._route_key:
             self._drop_connection()
+        reused = False
         try:
             connection = self._connection
             if connection is None or connection.sock is None:
@@ -186,10 +191,18 @@ class _PersistentTransport:
                 with self._stats_lock:
                     self._connections += 1
             else:
+                reused = True
                 with self._stats_lock:
                     self._reused_requests += 1
-            connection.request('GET', request_target, headers=headers)
-            response = connection.getresponse()
+            try:
+                connection.request('GET', request_target, headers=headers)
+                response = connection.getresponse()
+            except (http.client.RemoteDisconnected, BrokenPipeError,
+                    ConnectionResetError, ConnectionAbortedError) as exc:
+                self._drop_connection()
+                if reused:
+                    raise _StaleConnection() from exc
+                raise
             try:
                 try:
                     body = response.read(MAX_BODY + 1)
@@ -423,20 +436,32 @@ class BinanceClient:
         last_error = None
         for attempt in range(self.cfg.retries + 1):
             started = self._start_request(path)
+            reconnect = False
             try:
-                with self._opener(request, 12) as response:
-                    weight, over = self._observe_weight(path, params, response.headers)
-                    if over:
-                        self._pause(62 - self.clock() % 60, f'Peso {weight} ≥ {self.cfg.weight_limit}')
-                    raw = response.read(MAX_BODY + 1)
-                    if len(raw) > MAX_BODY:
-                        raise ApiError('Respuesta demasiado grande')
-                    if response.headers.get('Content-Encoding', '').lower() == 'gzip':
-                        with gzip.GzipFile(fileobj=io.BytesIO(raw)) as compressed:
-                            raw = compressed.read(MAX_BODY + 1)
-                        if len(raw) > MAX_BODY:
-                            raise ApiError('Respuesta descomprimida demasiado grande')
-                    data = json.loads(raw)
+                while True:
+                    try:
+                        with self._opener(request, 12) as response:
+                            weight, over = self._observe_weight(path, params, response.headers)
+                            if over:
+                                self._pause(62 - self.clock() % 60, f'Peso {weight} ≥ {self.cfg.weight_limit}')
+                            raw = response.read(MAX_BODY + 1)
+                            if len(raw) > MAX_BODY:
+                                raise ApiError('Respuesta demasiado grande')
+                            if response.headers.get('Content-Encoding', '').lower() == 'gzip':
+                                with gzip.GzipFile(fileobj=io.BytesIO(raw)) as compressed:
+                                    raw = compressed.read(MAX_BODY + 1)
+                                if len(raw) > MAX_BODY:
+                                    raise ApiError('Respuesta descomprimida demasiado grande')
+                            data = json.loads(raw)
+                        break
+                    except _StaleConnection:
+                        if reconnect:
+                            raise
+                        reconnect = True
+                        # El reenvío es otra petición a efectos de cuota y peso,
+                        # pero no consume RETRIES ni se contabiliza como error.
+                        self._observe_weight(path, params, {})
+                        started = self._start_request(path)
                 with self._lock:
                     self.latency_ms = int((self.clock() - started) * 1000)
                     self.failures = 0
@@ -467,7 +492,7 @@ class BinanceClient:
                 with self._lock:
                     self.errors += 1
                 raise
-            except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError,
+            except (_StaleConnection, urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError,
                     ValueError, EOFError, OSError) as e:
                 with self._lock:
                     self.errors += 1
