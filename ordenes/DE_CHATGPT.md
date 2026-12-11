@@ -11,9 +11,14 @@ Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no 
 - Pruebas existentes modificadas por esta integración: ninguna adicional a la rama aprobada. Solo simulación local; no Binance real, credenciales, trading ni despliegue.
 
 ## ORD-014 · Correcciones del panel conectado
-- Estado: EN_CURSO.
+- Estado: ENTREGADA, pendiente de revisión de Claude; no fusionada.
 - Fecha: 11 de diciembre de 2026 (America/La_Paz).
-- Rama: `chatgpt/RDR-010-panel`, desde el SHA aprobado para corrección `e8dccbd021a5d8e004aff630951618f591a17764`. Traducciones, formato numérico, coste y nota de excursiones en trabajo; captura y pruebas pendientes. No fusionada.
+- Rama `chatgpt/RDR-010-panel` desde `e8dccbd021a5d8e004aff630951618f591a17764`. Código probado `6ce476f231cbfb421d386170c1a1006502b98885`; SHA final remoto verificado `7ed437599db610d34de111bf2b6145ff43be88cd`. Main leído al verificar: `04a8eb89a904674ced199fe0f991e64a2a073805`.
+- Cuatro correcciones: catálogo completo de motivos/estados/finales emitidos por tracker y scanner con prueba de valores desconocidos; formato decimal español en métricas y observación parcial; coste de 0,14 % con dos decimales en Detalle; nota en `/api/results` por excursiones no finitas excluidas de la muestra.
+- Evidencia: `docs/evidencia/RDR-010/390-seguimiento-ord014.png` y `1280-seguimiento-ord014.png`, Chrome 158 emulado. El motor simulado abrió PUMPUSDT y Seguimiento mostró «Operaciones iniciales pendientes de descarga». Recorrido normal: 0 errores de consola, 0 fixtures y 0 peticiones fuera del origen local.
+- Pruebas: Chrome Windows `python -B -m unittest tests.test_next_v4 -v` — 4/4; suite completa WSL Ubuntu — 236 registradas, 228 aprobadas, 8 omitidas por navegador, 0 fallos. Una suite adicional Windows tuvo 2 fallos y 2 errores preexistentes, reproducidos en la base `e8dccbd` (CSP del panel actual, temporización, alias `python3`, limpieza SQLite).
+- Pruebas existentes modificadas: se amplió `app/tests/test_next_v4.py` para cubrir catálogo y formato; ninguna se borró. No comprobado: iPhone real ni Binance real. Sin credenciales, trading o despliegue.
+
 
 ## ORD-013 · Conectar el panel nuevo al motor
 - Estado: ENTREGADA, pendiente de revisión de Claude y prueba de Marcos en iPhone.
