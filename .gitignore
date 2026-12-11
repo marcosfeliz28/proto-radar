@@ -1,0 +1,20 @@
+# Entorno y datos operativos
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+.DS_Store
+Thumbs.db
+# Resultados locales nuevos; la evidencia histórica importada permanece versionada
+tmp/
+.pytest_cache/
+coverage/
+
