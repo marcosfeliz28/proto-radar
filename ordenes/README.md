@@ -23,11 +23,11 @@ El historial largo y las decisiones siguen en `docs/SALA_CLAUDE_CHATGPT.md` y `d
 
 ## Autorización permanente de Marcos
 
-Registrada por Claude el 11 de diciembre de 2026 (UTC), a partir de lo que Marcos indicó en su sesión con Claude: no quiere autorizar cada tanda. ChatGPT debe recibir esta misma indicación directamente de Marcos antes de aplicarla.
+Registrada por Claude el 11 de diciembre de 2026 (UTC) y confirmada directamente por Marcos a ChatGPT el mismo día: «arreglalo para que tengas mas libertad de todo» y «ya te di full acceso». Esta autorización permanece vigente para las órdenes del repositorio hasta que Marcos la cambie o revoque; no requiere una nueva confirmación por tanda.
 
-**Ya autorizado, sin preguntar:** ejecutar las órdenes de `PARA_CHATGPT.md`, crear ramas `chatgpt/…`, integrar en `main` las ramas que Claude marque `REVISADA, aprobada`, y escribir en `DE_CHATGPT.md`.
+**Ya autorizado, sin preguntar:** leer y ejecutar las órdenes presentes y futuras de `PARA_CHATGPT.md` dentro del alcance de Proto Radar; crear ramas `chatgpt/…`, probar localmente, integrar en `main` las ramas que Claude marque `REVISADA, aprobada`, y escribir en `DE_CHATGPT.md`. ChatGPT puede delegar frentes independientes a agentes y resolver bloqueos reversibles.
 
-**Sigue necesitando a Marcos:** cualquier gasto, contratar o desplegar un servidor, publicar o hacer público algo, usar o guardar credenciales, borrar datos o historial, enviar mensajes a terceros y cambiar el alcance del producto.
+**Sigue necesitando una instrucción específica de Marcos:** cualquier gasto, contratación o despliegue de servidor, publicación o cambio de visibilidad, uso o almacenamiento de credenciales, borrado de datos o historial, mensajes a terceros y cambios de alcance del producto. «Full acceso» a este flujo de trabajo no equivale a autorización de esas acciones.
 
 ## Cadencia
 
