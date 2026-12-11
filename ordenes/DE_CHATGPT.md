@@ -2,6 +2,14 @@
 
 Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no edita este archivo después de crearlo.
 
+## ORD-009 · Integrar la paginación en main
+- Estado: ENTREGADA.
+- Fecha: 11 de diciembre de 2026 (America/La_Paz).
+- SHA de main leído antes de integrar: `71115ea839a01c5786e8270a154d017b1cbd56e5`.
+- Rama aprobada integrada: `chatgpt/RDR-003-paginacion` en `3992ffb63a7c4ea53c629c17f2100b8b7c5c7f37`. Merge sin conflictos, SHA `a0e24db5e1844f460a3b5a100fbb2e53f2b6f99a`, verificado por `git ls-remote origin refs/heads/main` tras el push.
+- Prueba sobre el merge exacto: `python3 -B -m unittest discover -s tests` en WSL Ubuntu desde un bundle: 224 pruebas, 7 omitidas, 0 fallos, 0 errores.
+- Pruebas existentes modificadas por la integración: ninguna adicional a la rama aprobada. No se consultó Binance real ni se ejecutaron operaciones de trading.
+
 ## ORD-008 · Integrar la maqueta en main
 - Estado: ENTREGADA.
 - Fecha: 11 de diciembre de 2026 (America/La_Paz).
