@@ -34,6 +34,8 @@ No se justifica sustituir toda la base por otro framework antes de cerrar los de
 
 ## 3. Contratos que Claude debe cerrar antes de programar recuperación
 
+> **Cerrados el 11 de diciembre de 2026 en ADR-0001.** Esta sección conserva la propuesta original; donde difiera, manda la ADR. Diferencias principales: plazo único de recuperación más límite de fuente para el tramo inicial, regla de intento terminal, operaciones no almacenadas con huella encadenada y rutas nuevas `/api/episodes` y `/api/results` en lugar de ampliar `/api/stats`.
+
 ### 3.1 Tiempo, cobertura y resultado
 
 Cada observación conservará entrada observada, niveles, horizonte, versión de estrategia, costes y política de salida. Esos valores quedan congelados al abrirse. Una migración no puede reinterpretar silenciosamente resultados antiguos.
@@ -66,16 +68,16 @@ Las tareas de implementación están **propuestas**, no terminadas. La importaci
 
 | ID | Prioridad / dependencia | Entrega y criterio de aceptación |
 |---|---|---|
-| RDR-000 | P0 / base disponible | Dirección inicial de Claude: contrato de cobertura, plazos, paginación, cohortes y tareas con rutas asignadas. Estado: disponible para revisión, aún sin decisión de Claude. |
+| RDR-000 | Decidida / base disponible | Dirección inicial de Claude: `docs/decisiones/ADR-0001-cobertura.md` (aceptada), `docs/contratos/API_EPISODIOS_Y_RESULTADOS.md` y tareas en `docs/tareas/`. Base revisada: `34b6e507187c1824f74866af2f88f47b704c2202`. |
 | RDR-001 | Realizada / ninguna | Base importada y verificada: 57 hashes originales conservados y 75 archivos remotos coincidentes en `18f36396f29674e42bb3e66640fb87bbdfacff07`. Fuentes y límites identificados; no constituye revisión de Claude ni nueva ejecución de la suite. |
-| RDR-002 | P0 / 000, 001 | Cerrar recuperación con plazo finito. Vela nunca disponible termina como no verificable, libera símbolo y no inventa PnL; reintentos crecen en espera; reinicios conservan el plazo. |
-| RDR-003 | P0 / 000, 001; contrato conjunto con 002 | Renovar presupuesto de paginación. Casos 19.999, 20.000, 20.001 y secuencia mayor completan con varios ciclos o finalizan explícitamente por una causa documentada; sin atasco por el antiguo tope. |
-| RDR-004 | P0 / 002, 003 | Cobertura de cohortes en API y panel. Cada episodio aparece en una categoría; pendientes vencidos visibles; exclusiones por razón; denominadores reconciliados con la base y retención declarada. |
-| RDR-005 | P1 / 001; integración con 004 | Política de salida y costes identificados. TP1, TP2 y TP3 tienen resultados independientes; filtro elegido visible; no se agregan configuraciones incompatibles sin advertencia. |
-| RDR-006 | P1 / contratos 002–005 | Demo determinista. Respeta tiempo, límites y paginación; completa TP, stop, expiración, pausa y recuperación; las velas concuerdan con las operaciones agregadas. |
-| RDR-007 | P1 / 001 | Conexión tras inactividad. Servidor local cierra socket sin aviso; nueva petición recupera según contrato explícito, también con `RETRIES=0`; ninguna recuperación evita cuotas o pausas. |
+| RDR-002 | P0 / 000, 001 | Cerrar recuperación con plazo finito. Vela nunca disponible termina como no verificable, libera símbolo y no inventa PnL; reintentos crecen en espera; reinicios conservan el plazo. **Estado: LISTA. Ficha: `docs/tareas/RDR-002.md`.** |
+| RDR-003 | P0 / 000, 001; contrato conjunto con 002 | Renovar presupuesto de paginación. Casos 19.999, 20.000, 20.001 y secuencia mayor completan con varios ciclos o finalizan explícitamente por una causa documentada; sin atasco por el antiguo tope. **Estado: LISTA tras integrar RDR-002. Ficha: `docs/tareas/RDR-003.md`.** |
+| RDR-004 | P0 / 002, 003 | Cobertura de cohortes en API y panel. Cada episodio aparece en una categoría; pendientes vencidos visibles; exclusiones por razón; denominadores reconciliados con la base y retención declarada. **Estado: LISTA tras integrar RDR-003; se entrega junto con RDR-005. Ficha: `docs/tareas/RDR-004-005.md`.** |
+| RDR-005 | P1 / 001; integración con 004 | Política de salida y costes identificados. TP1, TP2 y TP3 tienen resultados independientes; filtro elegido visible; no se agregan configuraciones incompatibles sin advertencia. **Ficha conjunta con RDR-004.** |
+| RDR-006 | P1 / contratos 002–005 | Demo determinista. Respeta tiempo, límites y paginación; completa TP, stop, expiración, pausa y recuperación; las velas concuerdan con las operaciones agregadas. **Estado: PROPUESTA; la ficha se escribe al integrar RDR-003.** |
+| RDR-007 | P1 / 001 | Conexión tras inactividad. Servidor local cierra socket sin aviso; nueva petición recupera según contrato explícito, también con `RETRIES=0`; ninguna recuperación evita cuotas o pausas. **Estado: LISTA, en paralelo. Ficha: `docs/tareas/RDR-007.md`.** |
 | RDR-008 | P2 / 001 | Medir SQLite. Registrar tiempo y commits del contador bajo carga representativa. Optimizar solo si existe impacto; reinicio o fallo no reduce artificialmente cuota consumida. |
-| RDR-009 | P1 / API acordada; puede avanzar con fixtures | Interfaz navegable. Cuatro vistas, datos de ejemplo etiquetados, estado vacío/error/pausa/antigüedad, navegación móvil y escritorio; copiar solo filas vigentes y completas. |
+| RDR-009 | P1 / API acordada; puede avanzar con fixtures | Interfaz navegable. Cuatro vistas, datos de ejemplo etiquetados, estado vacío/error/pausa/antigüedad, navegación móvil y escritorio; copiar solo filas vigentes y completas. **Estado: LISTA, en paralelo. Ficha: `docs/tareas/RDR-009.md`.** |
 | RDR-010 | P1 / 004–007, 009 | Integración real del panel. Datos y estados corresponden a API; pruebas de navegador ejecutadas con consola limpia y evidencia por pantalla; las omisiones permanecen visibles. |
 | RDR-011 | P1 / 010 | Preparación operativa. Documentar proceso persistente, almacenamiento, respaldo/restauración, autenticación y TLS; probar la dirección final desde iPhone antes de declarar acceso remoto terminado. |
 | RDR-012 | Investigación / 004, 005 y muestra verificable | Evaluación de estrategia. Definir cohorte y política antes del análisis; informar costes, exclusiones y dependencia. Ningún número de tests ni caso construido se etiqueta como rentabilidad demostrada. |

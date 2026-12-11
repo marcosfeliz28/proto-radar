@@ -1,0 +1,4 @@
+N1 vela 3 ausente, TRACK_HOURS=1, 80 h: (None, 'pending_candles', 'candles_unavailable', False, None, {'/fapi/v1/klines': 81}, 1)
+N2 19999 a 3h (None, 'complete', None) a 26h ('EXPIRADA', 'complete', None) final 50h ('EXPIRADA', 'complete', None, True, 20) {'/fapi/v1/aggTrades': 20, '/fapi/v1/klines': 286}
+N2 20000 a 3h (None, 'pending_initial', 'trade_page_limit') a 26h (None, 'pending_initial', 'trade_page_limit') final 50h ('DATOS_INCOMPLETOS', 'gap', 'trade_history_unavailable', False, 20) {'/fapi/v1/aggTrades': 20}
+N2 20001 a 3h (None, 'pending_initial', 'trade_page_limit') a 26h (None, 'pending_initial', 'trade_page_limit') final 50h ('DATOS_INCOMPLETOS', 'gap', 'trade_history_unavailable', False, 20) {'/fapi/v1/aggTrades': 20}

@@ -49,3 +49,8 @@ Se comprueba la integridad de la importación y la coherencia de los documentos.
 ## Publicación del espacio de construcción
 
 Repositorio privado `marcosfeliz28/proto-radar`, rama `main`. La importación completa se verificó en `18f36396f29674e42bb3e66640fb87bbdfacff07`: 75 archivos remotos coinciden por identificador Git con la preparación local. Se conservaron los 57 hashes originales de la base. La actualización documental posterior registra este hecho. Esta comprobación es de integridad de publicación; no es una prueba nueva del motor, de Binance ni de rentabilidad.
+
+
+## Revisión de Claude, RDR-000
+
+11 de diciembre de 2026 (UTC), sobre `main` en `34b6e507187c1824f74866af2f88f47b704c2202`. Ejecutado por Claude: suite completa (193 pruebas, 0 fallos, 8 omitidas, Python 3.13.18) y reproducción de N1 y N2 con cliente falso (`docs/evidencia/RDR-000/`). No ejecutado: Binance real, Telegram, navegador, N3, N4 ni N5. La decisión está en `docs/decisiones/ADR-0001-cobertura.md`. Es una decisión de contrato; no hay cambios en `app/`.
