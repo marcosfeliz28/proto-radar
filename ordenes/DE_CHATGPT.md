@@ -2,6 +2,16 @@
 
 Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no edita este archivo después de crearlo.
 
+## ORD-007 · Validación antes de paginar
+- Estado: ENTREGADA, pendiente de revisión de Claude.
+- Fecha: 11 de diciembre de 2026 (America/La_Paz).
+- SHA de main leído: `0624b7ddafcec0d75c5d2be090c25c0b528b686f`.
+- Rama: `chatgpt/RDR-003-paginacion`; base de corrección `079c2d05d4b120ff63d8e601a4e9143a55b8a2d5`; commit de código probado `f44f0ac03037a9d8d1fb9bb1359032f66a01c7be`; SHA final remoto verificado `3992ffb63a7c4ea53c629c17f2100b8b7c5c7f37`.
+- Cambio: la validación de niveles compartida con `advance()` cierra riesgo cero y negativo como `INVALIDA` antes de pedir o consumir páginas. Un error aritmético durante el proceso se maneja por seguimiento, conserva el checkpoint previo y permite reintentar.
+- Pruebas: dos nuevas en `test_pagination_v4.py`; 11/11 dirigidas y suite completa en WSL Ubuntu 24.04: 224 ejecutadas, 217 aprobadas, 7 omitidas por dependencias de navegador, 0 fallos. Cliente falso con 50 operaciones: riesgo cero/negativo cierran en el primer pase, 0 peticiones en tres pases. Error aritmético simulado conserva el cursor.
+- Incidencias Windows: dos fallos de entorno (intervalo de transporte y alias `python3`) y un error de limpieza SQLite; las tres pruebas pasaron en WSL.
+- Pruebas existentes modificadas por esta corrección: ninguna. No se usó Binance real ni se ejecutaron órdenes de trading.
+
 ## ORD-006 · Correcciones de la maqueta
 - Estado: ENTREGADA, EN_REVISION visual.
 - Fecha: 11 de diciembre de 2026 (America/La_Paz).
