@@ -21,13 +21,15 @@ Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no 
 - Pruebas existentes modificadas: ninguna.
 
 ## ORD-004 · Integrar recuperación y transporte
-- Estado: RECIBIDA; ejecución pendiente de autorización de Marcos.
-- Fecha: 11 de diciembre de 2026 (UTC)
-- SHA de main leído: `2f4267b400469df70b71e3649d26b171b5ddbae2`.
-- Ramas indicadas: `chatgpt/RDR-002-recuperacion` y `chatgpt/RDR-007-transporte`; no se fusionaron en esta respuesta.
-- Qué comprobé: leí la orden, secuencia y resultado de prueba atribuido a Claude.
-- Qué no pude comprobar: integración y suite sobre el resultado aún no ejecutadas por esta sesión.
-- Pruebas existentes modificadas: ninguna.
+- Estado: ENTREGADA
+- Fecha: 11 de diciembre de 2026 (America/La_Paz)
+- SHA de main al iniciar la integración: `9d63e16bc018084ceaa3d4581406c308bc61c6ad`.
+- Ramas integradas en orden, con merge commits: `chatgpt/RDR-002-recuperacion` (`066bef4c6ddb7b67388f483dbe1a1def3f00933a`) y `chatgpt/RDR-007-transporte` (`cef735d4d5240dac288d4faa3b77dc7872cd904d`).
+- SHA de integración en main: `e41c2dd874c99e0b8fc2485717df893442904086`; confirmado por lectura del remoto tras el push.
+- Prueba: `python3 -B -m unittest discover -s tests` en WSL Ubuntu 24.04, Python 3.12.3: 213 pruebas, 0 fallos, 0 errores, 7 omitidas.
+- Incidencias de ejecución local: la suite en Windows tuvo dos fallos dependientes del entorno (umbral de temporización de 22 ms y ausencia de alias `python3`) y un error de limpieza temporal de SQLite. Se repitió la suite completa en Linux sobre el mismo árbol de integración y pasó.
+- Pruebas existentes modificadas por esta integración: ninguna adicional a las ya documentadas en ORD-001/002.
+- Producción, credenciales y tráfico externo del radar: no utilizados.
 
 ## ORD-003 · Maqueta navegable con datos de ejemplo
 - Estado: ENTREGADA
