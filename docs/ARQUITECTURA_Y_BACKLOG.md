@@ -62,12 +62,12 @@ Filtrar por TP2 y mostrar expectativa de TP1 es posible si se etiqueta; no demue
 
 ## 4. Backlog inicial con aceptación comprobable
 
-Las tareas de implementación están **propuestas**, no terminadas. La importación local y su comprobación, parte de RDR-001, ya se prepararon; su incorporación al repositorio remoto sigue pendiente. ChatGPT implementa; Claude decide el contrato y revisa la evidencia.
+Las tareas de implementación están **propuestas**, no terminadas. La importación y la comprobación local y remota de RDR-001 ya están realizadas; la revisión de los contratos RDR-000 y las nuevas correcciones siguen pendientes. ChatGPT implementa; Claude decide el contrato y revisa la evidencia.
 
 | ID | Prioridad / dependencia | Entrega y criterio de aceptación |
 |---|---|---|
 | RDR-000 | P0 / base disponible | Dirección inicial de Claude: contrato de cobertura, plazos, paginación, cohortes y tareas con rutas asignadas. Estado: disponible para revisión, aún sin decisión de Claude. |
-| RDR-001 | P0 / ninguna | Registrar base inmutable, versión y fuentes. Importación reproducible; ninguna evidencia antigua renombrada como nueva; inventario de comprobado, pendiente y reportado por terceros. |
+| RDR-001 | Realizada / ninguna | Base importada y verificada: 57 hashes originales conservados y 75 archivos remotos coincidentes en `18f36396f29674e42bb3e66640fb87bbdfacff07`. Fuentes y límites identificados; no constituye revisión de Claude ni nueva ejecución de la suite. |
 | RDR-002 | P0 / 000, 001 | Cerrar recuperación con plazo finito. Vela nunca disponible termina como no verificable, libera símbolo y no inventa PnL; reintentos crecen en espera; reinicios conservan el plazo. |
 | RDR-003 | P0 / 000, 001; contrato conjunto con 002 | Renovar presupuesto de paginación. Casos 19.999, 20.000, 20.001 y secuencia mayor completan con varios ciclos o finalizan explícitamente por una causa documentada; sin atasco por el antiguo tope. |
 | RDR-004 | P0 / 002, 003 | Cobertura de cohortes en API y panel. Cada episodio aparece en una categoría; pendientes vencidos visibles; exclusiones por razón; denominadores reconciliados con la base y retención declarada. |

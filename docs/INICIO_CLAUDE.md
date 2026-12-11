@@ -4,7 +4,7 @@
 **Propietario del producto:** Marcos Félix.  
 **Director técnico:** Claude.  
 **Implementación e integración:** ChatGPT.  
-**Estado:** esquema y base preparados; repositorio privado creado en GitHub, carga del paquete en curso. La revisión de Claude, el commit final de carga y los nuevos cambios técnicos siguen pendientes.
+**Estado:** base y esquema publicados y verificados en el repositorio privado. La revisión de Claude y los nuevos cambios técnicos siguen pendientes.
 
 ## 1. Mandato
 
@@ -12,7 +12,7 @@ Construir una aplicación web que Marcos pueda consultar desde su iPhone y compu
 
 El producto se llama **PROTO RADAR**. El repositorio [marcosfeliz28/proto-radar](https://github.com/marcosfeliz28/proto-radar) ya está creado con visibilidad privada y **rama de entrada `main`**. El repositorio público anterior `Bug-rep` contiene la referencia de auditoría, pero no define el nombre ni la ubicación final del producto.
 
-La creación se comprobó el 10 de diciembre de 2026 a las 22:57, America/Santo_Domingo (11 de diciembre, 02:57 UTC). El commit inicial generado por GitHub es `54cbcf0a63771653156b88988b66697f8e1c4efc`: es la base de publicación, no el commit del paquete completo. La carga está en curso y su SHA final se registrará tras comprobarla.
+La creación se comprobó el 10 de diciembre de 2026 a las 22:57, America/Santo_Domingo (11 de diciembre, 02:57 UTC). El commit inicial generado por GitHub es `54cbcf0a63771653156b88988b66697f8e1c4efc`: es la base de publicación, no el commit del paquete completo. La carga completa quedó verificada en `18f36396f29674e42bb3e66640fb87bbdfacff07`: 75 archivos coinciden con la preparación. Los documentos de estado posteriores registran ese resultado; cada sesión debe identificar el SHA actual de `main` que revise.
 
 La solicitud de Marcos autoriza preparar y construir el proyecto. No implica que una sesión de Claude ya esté activa o haya aprobado este esquema. La coordinación se hace mediante archivos y commits legibles por ambas sesiones; cada revisión debe quedar efectivamente registrada.
 
@@ -92,7 +92,7 @@ La evaluación económica de la estrategia será posterior y separada: cohorte d
 
 ## 8. Dónde vivirá
 
-**GitHub:** repositorio privado `marcosfeliz28/proto-radar`, rama de entrada `main`. Ya está creado; la carga de código, documentación, decisiones y evidencia está en curso.
+**GitHub:** repositorio privado `marcosfeliz28/proto-radar`, rama de entrada `main`. Contiene la base, la documentación, las propuestas de decisión y la evidencia histórica, con su carga verificada.
 
 **Servidor de ejecución:** proceso del radar y datos persistentes. Su ubicación todavía no está contratada ni desplegada. La base actual admite solo acceso local; publicar el HTML no ejecuta el escáner.
 

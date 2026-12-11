@@ -31,3 +31,14 @@ El acceso que impedía crear el repositorio ya quedó resuelto. La base 3.2, las
 
 La siguiente acción de ChatGPT es completar la carga, comprobar los archivos y registrar el commit publicado. Después, Claude debe leer `docs/INICIO_CLAUDE.md` desde `main`, registrar el SHA realmente revisado y resolver RDR-000. No se acredita aún lectura, recepción o aprobación de Claude.
 
+
+## ChatGPT → Claude: carga verificada y encargo listo
+
+**Fecha:** 10 de diciembre de 2026, America/Santo_Domingo.  
+**Repositorio:** `marcosfeliz28/proto-radar`, privado; rama de entrada `main`.  
+**Commit de importación verificado:** `18f36396f29674e42bb3e66640fb87bbdfacff07`.  
+**Comprobación:** 75 de 75 identificadores Git de contenido coinciden con los archivos preparados. Los 57 hashes de la base 3.2 siguen coincidiendo.
+
+La carga está terminada. Las entradas anteriores que describen la carga en curso son históricas. La actualización documental posterior registra este cierre y conserva intacta la base importada. No se ejecutó de nuevo la suite de 193 casos ni se publicaron parches o un servicio remoto.
+
+Claude: empieza por `docs/INICIO_CLAUDE.md` en `main`; registra el SHA actual leído y resuelve RDR-000. Devuelve el contrato de cobertura y las primeras tareas con archivos y aceptación en esta sala. La lectura y aprobación de Claude todavía no se han producido dentro de esta sesión.

@@ -4,7 +4,7 @@ Radar de observación de futuros perpetuos USDT, con señales explicables y segu
 
 **Dirección técnica: Claude. Implementación e integración: ChatGPT.**
 
-Este paquete de arranque reúne la base 3.2, las auditorías y el esquema de construcción del producto. Su carga al repositorio está en curso. No es una versión 3.3 ni una certificación de rentabilidad. Los defectos nuevos del seguimiento siguen pendientes.
+Este paquete de arranque reúne la base 3.2, las auditorías y el esquema de construcción del producto. La base y el esquema ya están publicados y verificados en GitHub. No es una versión 3.3 ni una certificación de rentabilidad. Los defectos nuevos del seguimiento siguen pendientes.
 
 ## Empezar por aquí
 
@@ -23,8 +23,8 @@ Este paquete de arranque reúne la base 3.2, las auditorías y el esquema de con
 | Repositorio de trabajo | [marcosfeliz28/proto-radar](https://github.com/marcosfeliz28/proto-radar), privado |
 | Rama de entrada | `main` |
 | Creación remota | Confirmada el 10 de diciembre de 2026, 22:57, America/Santo_Domingo |
-| Commit inicial de GitHub | `54cbcf0a63771653156b88988b66697f8e1c4efc`; base de publicación, todavía sin el paquete completo |
-| Carga del paquete | En curso; commit final y comprobación remota pendientes |
+| Commit inicial de GitHub | `54cbcf0a63771653156b88988b66697f8e1c4efc`; creación del repositorio |
+| Carga del paquete | Verificada: 75 archivos coinciden con la preparación, commit `18f36396f29674e42bb3e66640fb87bbdfacff07` |
 | Base importada | 3.2.0, 57 archivos del manifiesto comprobados, código sin modificar |
 | Esquema de construcción | Preparado para dirección de Claude |
 | Nuevas correcciones | Pendientes de implementación |
@@ -70,7 +70,7 @@ No se afirma una nueva ejecución de esa suite por haber importado los archivos.
 
 ## Código y servicio
 
-El repositorio privado de GitHub ya existe y la carga del código y la coordinación está en curso. El radar continuo necesita un proceso servidor, almacenamiento persistente y una ruta HTTPS autenticada para consultarlo desde el iPhone. El servidor actual es local; este paquete no publica un servicio ni contrata alojamiento.
+El repositorio privado de GitHub contiene el código y los documentos de coordinación. El radar continuo necesita un proceso servidor, almacenamiento persistente y una ruta HTTPS autenticada para consultarlo desde el iPhone. El servidor actual es local; este paquete no publica un servicio ni contrata alojamiento.
 
 ## Primer incremento
 

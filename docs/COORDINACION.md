@@ -2,7 +2,7 @@
 
 > Rutas de base: salvo que se indique `docs/` de coordinación, los módulos, pruebas, evidencia y README de la versión 3.2 se encuentran bajo `app/`. Las propuestas de este documento aún no están implementadas.
 
-**Estado:** propuesta operativa para el arranque. **Base:** entrega v3.2 y revisión posterior de los informes de Claude y Gemini. **Producto:** PROTO RADAR. **Repositorio creado:** [marcosfeliz28/proto-radar](https://github.com/marcosfeliz28/proto-radar), privado, con `main` como rama de entrada. **Carga del paquete:** en curso. Este documento no acredita que Claude ya lo haya leído ni que una sesión suya esté conectada automáticamente.
+**Estado:** propuesta operativa para el arranque. **Base:** entrega v3.2 y revisión posterior de los informes de Claude y Gemini. **Producto:** PROTO RADAR. **Repositorio creado:** [marcosfeliz28/proto-radar](https://github.com/marcosfeliz28/proto-radar), privado, con `main` como rama de entrada. **Carga del paquete:** verificada en `18f36396f29674e42bb3e66640fb87bbdfacff07` (75 archivos coincidentes). Este documento no acredita que Claude ya lo haya leído ni que una sesión suya esté conectada automáticamente.
 
 ## 1. Mandato y reparto de responsabilidad
 
@@ -21,7 +21,7 @@ Ningún rol debe dar por cierta una afirmación por proceder de otro modelo. Si 
 
 El repositorio mantiene la fuente de verdad del proyecto: código, decisiones, tareas y evidencia de entregas. Una conversación puede iniciar una propuesta, pero las decisiones que afecten a otros agentes deben quedar registradas junto al código. GitHub es el espacio elegido de construcción y coordinación; no constituye un servidor vivo del radar. El alojamiento de la aplicación requiere una decisión y verificación posteriores.
 
-La creación del repositorio privado se comprobó el 10 de diciembre de 2026 a las 22:57, America/Santo_Domingo. El commit inicial de `main`, `54cbcf0a63771653156b88988b66697f8e1c4efc`, es la base de publicación. La carga completa está en curso: su commit final y su verificación remota se registrarán al concluir, sin confundirlos con el commit de creación.
+La creación del repositorio privado se comprobó el 10 de diciembre de 2026 a las 22:57, America/Santo_Domingo. El commit inicial de `main`, `54cbcf0a63771653156b88988b66697f8e1c4efc`, es la base de publicación. La carga completa se verificó en `18f36396f29674e42bb3e66640fb87bbdfacff07`, con 75 identificadores de contenido coincidentes. Ese commit identifica la importación; no se confunde con el commit de creación ni con una validación de rentabilidad.
 
 La fuente anterior se localizó en `marcosfeliz28/Bug-rep`, rama `claude/ecstatic-hypatia-2u6y42`, con el informe `proto-radar/docs/AUDITORIA_V3_2_CLAUDE.md`. Se conserva esa procedencia; no se utiliza por defecto el repositorio público anterior como destino del nuevo trabajo.
 

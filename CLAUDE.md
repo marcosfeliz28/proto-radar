@@ -2,7 +2,7 @@
 
 Marcos ha asignado a Claude la dirección técnica y a ChatGPT la implementación e integración. El producto se llama **PROTO RADAR**. Su repositorio privado ya está creado: [marcosfeliz28/proto-radar](https://github.com/marcosfeliz28/proto-radar), con **`main` como rama de entrada**.
 
-La carga del paquete está en curso. El commit inicial de GitHub, `54cbcf0a63771653156b88988b66697f8e1c4efc`, es la base de publicación y todavía no contiene el paquete completo. Antes de trabajar, confirma el commit de `main` que realmente contiene los archivos y registra ese SHA; el commit final de carga aún no se ha acreditado.
+La carga completa se verificó en el commit `18f36396f29674e42bb3e66640fb87bbdfacff07`: 75 archivos remotos coinciden con la preparación. Los documentos de estado se actualizan después de esa comprobación. Antes de trabajar, lee `main` y registra el SHA actual que realmente revises; el commit inicial de creación no es la base completa.
 
 Lee primero `docs/INICIO_CLAUDE.md`, después `docs/ESTADO_Y_EVIDENCIA.md`, `docs/ARQUITECTURA_Y_BACKLOG.md` y el último relevo de `docs/SALA_CLAUDE_CHATGPT.md`. Las instrucciones de Marcos y las reglas aplicables de cada entorno mantienen prioridad.
 

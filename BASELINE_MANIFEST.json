@@ -3,7 +3,7 @@
   "planned_repository": "marcosfeliz28/proto-radar",
   "planned_visibility": "private",
   "remote_created": true,
-  "remote_status": "created_package_upload_in_progress",
+  "remote_status": "uploaded_verified",
   "baseline_version": "3.2.0",
   "baseline_zip_sha256": "ac82bf33ff8ed43b5babd2728fd77c3165a505372ac7aacd8a6922c968745d45",
   "baseline_file_count": 57,
@@ -257,7 +257,9 @@
   "remote_created_local": "2026-12-10T22:57:00-04:00",
   "remote_created_utc": "2026-12-11T02:57:00Z",
   "remote_created_time_precision": "minute",
-  "package_upload_status": "in_progress",
-  "package_upload_commit": null,
-  "package_upload_verified": false
+  "package_upload_status": "verified",
+  "package_upload_commit": "18f36396f29674e42bb3e66640fb87bbdfacff07",
+  "package_upload_verified": true,
+  "remote_verified_files": 75,
+  "remote_verification_method": "Git blob SHA-1 matched for every prepared file; original 57 SHA-256 baseline hashes preserved"
 }

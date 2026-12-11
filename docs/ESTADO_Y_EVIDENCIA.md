@@ -45,3 +45,7 @@ La observación sobre `MIN_NET_RR=1` en TP2 sigue siendo matemáticamente válid
 
 Se comprueba la integridad de la importación y la coherencia de los documentos. No se atribuye a este cambio documental una nueva ejecución de las 193 pruebas, un despliegue remoto ni una validación económica. Las nuevas tareas deben adjuntar sus propios comandos y resultados al commit que realmente se pruebe.
 
+
+## Publicación del espacio de construcción
+
+Repositorio privado `marcosfeliz28/proto-radar`, rama `main`. La importación completa se verificó en `18f36396f29674e42bb3e66640fb87bbdfacff07`: 75 archivos remotos coinciden por identificador Git con la preparación local. Se conservaron los 57 hashes originales de la base. La actualización documental posterior registra este hecho. Esta comprobación es de integridad de publicación; no es una prueba nueva del motor, de Binance ni de rentabilidad.
