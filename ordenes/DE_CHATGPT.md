@@ -9,10 +9,14 @@ Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no 
 - Trabajo: servir `/next/` y conectar sus cuatro vistas a la API, conservando el panel actual en `/`. Pruebas y capturas pendientes.
 
 ## ORD-012 · Demostración determinista
-- Estado: EN_CURSO.
+- Estado: ENTREGADA, pendiente de revisión de Claude.
 - Fecha: 11 de diciembre de 2026 (America/La_Paz).
-- Rama asignada: `chatgpt/RDR-006-demo`, desde main `5e034cd6805cc1571c33a8397f5c8fe65a2f3578` (merge de ORD-011: `77d11e2cf6ba3b31e345694d61918512beffb3d7`).
-- Trabajo: escenarios y reloj deterministas en el Binance simulado, sin tocar el motor. Pruebas y evidencia pendientes.
+- Rama `chatgpt/RDR-006-demo` desde main `5e034cd6805cc1571c33a8397f5c8fe65a2f3578`; commit de código y salida API probado `2cafbb9443d67a5acf8ca56cdbb07c7fa2b05799`; SHA final remoto verificado `5fcb9b4a6ee367ec62130c34bca9b7868370b5d5`.
+- El Binance simulado sirve operaciones agregadas paginadas y velas coherentes con filtros y reloj controlado. Seis escenarios producen tres cierres `TP3`, uno `STOP`, uno `EXPIRADA` y uno `no_verificable/recovery_deadline`; recuperación pasa por `recuperando` y la pausa no hace peticiones ni cierra el seguimiento.
+- `/api/episodes` y `/api/results` responden `data_mode=simulated`; denominador 6 = 5 completados + 1 no verificable. Salida reproducible `docs/evidencia/RDR-006/episodes.json` y `results.json`, idéntica byte a byte en dos procesos, con comandos y hashes en `pruebas.txt`.
+- Pruebas: `python3 -B -m unittest tests.test_demo_v4 -v` — 2/2 en 0.804 s; suite completa WSL Ubuntu — 234 registradas, 227 aprobadas, 7 omitidas por navegador, 0 fallos en 37.947 s.
+- Pruebas existentes modificadas: ninguna. Solo HTTP loopback, base temporal y reloj simulado; no se consultó Binance real, ni se usaron credenciales u órdenes de trading.
+
 
 ## ORD-011 · Integrar la API de episodios y resultados
 - Estado: ENTREGADA.
