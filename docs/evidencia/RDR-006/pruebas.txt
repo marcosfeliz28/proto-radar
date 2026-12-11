@@ -1,0 +1,19 @@
+ORD-012 / RDR-006 · Evidencia de pruebas
+Entorno: Ubuntu 24.04 bajo WSL, Python 3.12.3.
+Árbol probado: 2cafbb9443d67a5acf8ca56cdbb07c7fa2b05799.
+Directorio de ejecución: app/.
+
+python3 -B -m unittest tests.test_demo_v4 -v
+  2 pruebas aprobadas en 0.804 s. Se verifican límites y cursores HTTP,
+  concordancia de precios, respuestas idénticas, seis escenarios,
+  pausa sin solicitudes y las dos rutas del radar en modo simulado.
+
+python3 -B -m unittest discover -s tests -v
+  234 pruebas registradas en 37.947 s: 227 aprobadas, 0 fallos y 7 omitidas.
+  Las 7 omitidas son visuales opcionales de test_browser por faltar
+  Chromium funcional o Playwright en WSL.
+
+python3 -B -m tests.test_demo_v4 --evidencia /tmp/ord012-evidence
+  Dos ejecuciones en procesos separados. cmp confirmó igualdad de ambos JSON.
+  a615a5442904f88afc47abe78c458020be3f4215ad4adf76d2a9fe2f55cedba7  episodes.json
+  aaf29de6505632af8de1a87a2625da74b0231148733c97c26db8628d4d4af281  results.json

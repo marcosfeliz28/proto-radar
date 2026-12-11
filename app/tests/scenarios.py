@@ -35,3 +35,50 @@ def pump_watch():
     closes = [2.0] * 110 + [2.0 + 0.02 * i for i in range(1, 31)]             # hasta 2.60
     closes += [2.57, 2.55, 2.53, 2.52, 2.51, 2.5, 2.5, 2.49, 2.5, 2.49]
     return closes, [200_000.0] * 110 + [700_000.0] * 30 + [300_000.0] * 10
+
+# Anchor the breakdown before the clock starts, so its history stays fixed as
+# the test advances into the post-signal candles.
+DEMO_START = 1_800_000_000_000
+DEMO_SCENARIOS = {
+    'objetivo': 'OBJETIVOUSDT',
+    'stop': 'STOPUSDT',
+    'expiracion': 'EXPIRAUSDT',
+    'pausa': 'PAUSAUSDT',
+    'recuperacion': 'RECUPERAUSDT',
+    'vela-ausente': 'AUSENTEUSDT',
+}
+
+
+def demo_candles(name, start_ms, now_ms):
+    closes, volumes = pump_breakdown()
+    next_close = {
+        'objetivo': 0.9,
+        'stop': 1.4,
+        'pausa': 0.9,
+        'recuperacion': 0.9,
+    }.get(name, 1.243)
+    bars = klines(closes, start_ms, volumes)
+    # The first bar completes the initial aggTrades window. The second is
+    # the one hidden in the two coverage scenarios.
+    end = now_ms - now_ms % STEP + STEP
+    post = [1.243, next_close] + [next_close] * max(0, (end - start_ms) // STEP - 2)
+    bars.extend(klines([closes[-1], *post], start_ms + STEP * len(post))[1:])
+    hidden = name == 'vela-ausente' or (
+        name == 'recuperacion' and now_ms < start_ms + 6 * STEP
+    )
+    if hidden:
+        bars = [bar for bar in bars if bar[0] != start_ms + STEP]
+    return bars
+
+
+def candle_trades(bar):
+    """Four ordered prints per candle, with a stable cursor across gaps."""
+    # A sliding legacy history still assigns the same IDs to the same window.
+    first_id = bar[0] // STEP * 4
+    return [
+        {'a': first_id + index, 'p': price, 'q': '1', 'f': first_id + index,
+         'l': first_id + index, 'T': bar[0] + offset, 'm': False}
+        for index, (price, offset) in enumerate(
+            zip(bar[1:5], (0, STEP // 3, 2 * STEP // 3, STEP - 1))
+        )
+    ]
