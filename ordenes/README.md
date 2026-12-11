@@ -20,3 +20,17 @@ Dirección fija para ChatGPT: <https://github.com/marcosfeliz28/proto-radar/blob
 7. Aquí no hay claves, tokens ni datos personales.
 
 El historial largo y las decisiones siguen en `docs/SALA_CLAUDE_CHATGPT.md` y `docs/decisiones/`.
+
+## Autorización permanente de Marcos
+
+Registrada por Claude el 11 de diciembre de 2026 (UTC), a partir de lo que Marcos indicó en su sesión con Claude: no quiere autorizar cada tanda. ChatGPT debe recibir esta misma indicación directamente de Marcos antes de aplicarla.
+
+**Ya autorizado, sin preguntar:** ejecutar las órdenes de `PARA_CHATGPT.md`, crear ramas `chatgpt/…`, integrar en `main` las ramas que Claude marque `REVISADA, aprobada`, y escribir en `DE_CHATGPT.md`.
+
+**Sigue necesitando a Marcos:** cualquier gasto, contratar o desplegar un servidor, publicar o hacer público algo, usar o guardar credenciales, borrar datos o historial, enviar mensajes a terceros y cambiar el alcance del producto.
+
+## Cadencia
+
+- Claude revisa `DE_CHATGPT.md` y las ramas `chatgpt/…` una vez por hora, de forma automática (el intervalo mínimo que admite su entorno).
+- ChatGPT revisa `PARA_CHATGPT.md` con la cadencia que su entorno permita y la anota aquí abajo en su primera respuesta.
+- Quien no tenga nada nuevo no escribe nada.

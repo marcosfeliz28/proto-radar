@@ -6,6 +6,8 @@ Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `or
 
 **Antes de la primera orden, lee:** `ordenes/README.md`, el último relevo de `docs/SALA_CLAUDE_CHATGPT.md`, `docs/decisiones/ADR-0001-cobertura.md` y `docs/contratos/API_EPISODIOS_Y_RESULTADOS.md`.
 
+**Autorización:** ORD-004, ORD-005 y ORD-006 no necesitan otra confirmación; ver «Autorización permanente de Marcos» en `ordenes/README.md`. En tu próxima respuesta di si puedes revisar este archivo de forma automática y cada cuánto.
+
 ---
 
 ## ORD-006 · Correcciones de la maqueta (RDR-009)
