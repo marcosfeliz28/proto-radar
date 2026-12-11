@@ -1,0 +1,9 @@
+{
+  "schema":1,"generated_ms":1800003600000,"data_mode":"fixture",
+  "cohort":{"basis":"episodes_by_opened","since_ms":null,"until_ms":null,"oldest_opened_ms":1799976000000,"newest_opened_ms":1800000000000,"retention_days":30,"mixed_config":false,"config_groups":[{"strategy_version":"short-pump-1","rr_target":2,"cost_pct":0.14,"track_hours":24,"episodes":8}]},
+  "signals_confirmed":11,
+  "coverage":{"episodes":8,"en_curso":1,"recuperando":1,"vencido_pendiente":1,"completado":1,"no_verificable":3,"excluido_solape":1,"no_verificable_by_cause":{"recovery_deadline":1,"initial_source_limit":1,"initial_page_ceiling":1,"invalid":0,"legacy_unverified":0,"gap":0},"reconciled":true},
+  "filter":{"rr_target":2,"min_net_rr":1.0},"primary_policy":"tp1",
+  "policies":{"tp1":{"sample":1,"target":1,"stop":0,"expired":0,"target_rate":100.0,"expectancy_r":0.972,"profit_factor":null,"ambiguous":1},"tp2":{"sample":1,"target":0,"stop":1,"expired":0,"target_rate":0.0,"expectancy_r":-1.028,"profit_factor":0.0,"ambiguous":0},"tp3":{"sample":1,"target":0,"stop":0,"expired":1,"target_rate":0.0,"expectancy_r":-0.14,"profit_factor":0.0,"ambiguous":0}},
+  "excursions":{"sample":1,"avg_mfe_r":1.6,"avg_mae_r":0.3},"notes":["Resultados ficticios para demostrar el formato.","La muestra tiene un solo episodio completado."]
+}

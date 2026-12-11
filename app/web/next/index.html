@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101722">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Maqueta de demostración PROTO RADAR con datos de ejemplo.">
+  <title>PROTO RADAR · demostración</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <div class="demo-ribbon" role="note">DEMO · demostración con datos de ejemplo</div>
+  <header class="app-header">
+    <a class="brand" href="#radar" aria-label="PROTO RADAR, inicio"><span class="brand-mark" aria-hidden="true">◉</span><span><strong>PROTO RADAR</strong><small>observación hipotética · solo lectura</small></span></a>
+    <div class="header-status"><span class="live-dot" aria-hidden="true"></span><span id="header-mode">Modo demostración</span><button id="scenario-button" class="quiet-button" type="button" aria-expanded="false">Cambiar estado</button></div>
+  </header>
+  <div id="scenario-panel" class="scenario-panel" hidden><label for="scenario-select">Estado del radar</label><select id="scenario-select"><option value="state.json">Datos de ejemplo</option><option value="state-vacio.json">Sin señales</option><option value="state-pausa.json">Pausa del proveedor</option><option value="state-sin-conexion.json">Sin conexión</option><option value="state-antiguo.json">Datos antiguos</option></select><p>Los estados se cargan desde archivos locales de demostración.</p></div>
+  <div class="app-shell">
+    <aside class="side-nav" aria-label="Navegación principal"><div class="nav-label">ESPACIO DE TRABAJO</div><a href="#radar" data-route="radar"><span aria-hidden="true">⌁</span>Radar</a><a href="#tracking" data-route="tracking"><span aria-hidden="true">◷</span>Seguimiento</a><a href="#results" data-route="results"><span aria-hidden="true">▤</span>Resultados</a><div class="side-note"><span class="note-icon" aria-hidden="true">i</span><p>La puntuación resume reglas del modelo; no es una probabilidad.</p></div><div class="privacy-note">Sin órdenes<br>ni conexión a cuenta</div></aside>
+    <main id="main" tabindex="-1">
+      <section id="view-radar" class="view" aria-labelledby="radar-title">
+        <div class="page-heading"><div><p class="eyebrow">OBSERVACIÓN · FUTUROS USDT</p><h1 id="radar-title">Radar</h1><p class="page-intro">Movimientos para observar, con su estado y sus motivos.</p></div><div class="update-stamp"><span class="mini-label">FUENTE</span><strong id="source-label">Binance simulado</strong><small id="updated-label">Hora de ejemplo</small></div></div>
+        <div id="operational-message" class="operational-message" hidden role="status"></div>
+        <div class="filters card-surface" role="search"><label class="search-label"><span>Buscar símbolo</span><input id="symbol-search" type="search" placeholder="p. ej. BTCUSDT" autocomplete="off"></label><label><span>Estado</span><select id="status-filter"><option value="">Todos</option><option value="CONFIRMACION TECNICA">Confirmación técnica</option><option value="VIGILANCIA">Vigilancia</option><option value="BLOQUEADA">Bloqueada</option></select></label><button id="clear-search" class="secondary-button" type="button">Limpiar</button></div>
+        <div class="section-heading"><div><h2>Observaciones</h2><p id="radar-count" class="muted">—</p></div><span class="state-legend"><i class="legend-dot confirmed"></i> Confirmación <i class="legend-dot watch"></i> Vigilancia <i class="legend-dot blocked"></i> Bloqueada</span></div>
+        <div id="radar-list" class="radar-grid" aria-live="polite"></div><div id="radar-empty" class="empty-state" hidden><span class="empty-glyph" aria-hidden="true">⌕</span><h2 id="empty-title">No hay observaciones</h2><p id="empty-copy">No hay señales para este estado. Cambia el filtro o revisa más tarde.</p></div>
+      </section>
+      <section id="view-detail" class="view" aria-labelledby="detail-title" hidden><button class="back-link" type="button" data-back>← Volver al radar</button><div id="detail-content"></div></section>
+      <section id="view-tracking" class="view" aria-labelledby="tracking-title" hidden>
+        <div class="page-heading"><div><p class="eyebrow">EPISODIOS · COBERTURA</p><h1 id="tracking-title">Seguimiento</h1><p class="page-intro">Un registro por episodio. El estado de cobertura va separado del resultado.</p></div><span class="data-pill">DEMO · fixture</span></div>
+        <div class="tracking-summary" id="tracking-summary"></div><div class="section-heading"><div><h2>Episodios</h2><p class="muted">Horizonte y última cobertura disponible</p></div><label class="compact-filter"><span>Mostrar</span><select id="category-filter"><option value="">Todas las categorías</option><option value="en_curso">En curso</option><option value="recuperando">Recuperando datos</option><option value="vencido_pendiente">Vencido con datos pendientes</option><option value="completado">Completado</option><option value="no_verificable">No verificable</option><option value="excluido_solape">Excluido por solape</option></select></label></div>
+        <div id="episode-list" class="episode-list" aria-live="polite"></div><div id="episode-empty" class="empty-state" hidden><h2>Sin episodios con este filtro</h2><p>Elige otra categoría para consultar los datos de demostración.</p></div>
+      </section>
+      <section id="view-results" class="view" aria-labelledby="results-title" hidden>
+        <div class="page-heading"><div><p class="eyebrow">COHORTE · RESULTADOS MODELADOS</p><h1 id="results-title">Resultados</h1><p class="page-intro">Primero la cobertura de la muestra; después, las políticas calculadas.</p></div><span class="data-pill">DEMO · fixture</span></div>
+        <div class="cohort-strip" id="cohort-strip"></div><article class="coverage-panel card-surface"><div class="panel-heading"><div><p class="eyebrow">COBERTURA DE LA COHORTE</p><h2>Episodios contabilizados</h2></div><span id="reconcile-badge" class="reconcile-badge"></span></div><div id="coverage-grid" class="coverage-grid"></div><p id="cause-line" class="cause-line"></p></article>
+        <article class="policy-panel card-surface"><div class="panel-heading"><div><p class="eyebrow">POLÍTICAS DE SALIDA</p><h2>Comparación con igual peso</h2></div><span class="primary-policy">Política principal declarada: <strong>TP1</strong></span></div><p class="filter-note"><strong>Filtro de señal, aparte:</strong> <span id="filter-values"></span></p><div id="policy-grid" class="policy-grid"></div><p id="sample-note" class="muted"></p><button id="no-sample-toggle" class="text-button" type="button">Ver estado sin muestra</button></article>
+        <div class="results-footnote"><span aria-hidden="true">ⓘ</span><p>Resultados modelados, sin ejecución real. Una muestra y una media no demuestran rentabilidad. Los valores de esta pantalla son ficticios.</p></div>
+      </section>
+      <footer class="page-footer"><span>PROTO RADAR · maqueta estática</span><span>Sin ejecución de órdenes · sin conexión a cuenta</span></footer>
+    </main>
+  </div>
+  <nav class="bottom-nav" aria-label="Navegación móvil"><a href="#radar" data-route="radar"><span aria-hidden="true">⌁</span>Radar</a><a href="#tracking" data-route="tracking"><span aria-hidden="true">◷</span>Seguimiento</a><a href="#results" data-route="results"><span aria-hidden="true">▤</span>Resultados</a></nav>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
