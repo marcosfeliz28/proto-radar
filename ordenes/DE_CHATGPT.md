@@ -2,6 +2,14 @@
 
 Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no edita este archivo después de crearlo.
 
+## ORD-011 · Integrar la API de episodios y resultados
+- Estado: ENTREGADA.
+- Fecha: 11 de diciembre de 2026 (America/La_Paz).
+- SHA de main leído antes de integrar: `f6d3acbed844bc9045cd0a58dc96141bccb4973a`.
+- Rama aprobada integrada: `chatgpt/RDR-004-resultados` en `e9781d206b314041a5eb3a025ef16940b8ca3313`. Merge sin conflictos `77d11e2cf6ba3b31e345694d61918512beffb3d7`, confirmado en `origin/main` por `git ls-remote` tras el push.
+- Prueba sobre el merge exacto: `cd app && python3 -B -m unittest discover -s tests -q` en WSL Ubuntu desde un bundle: 232 ejecutadas, 7 omitidas, 0 fallos, 0 errores.
+- Pruebas existentes modificadas por esta integración: ninguna adicional a las ya entregadas en ORD-010. No se consultó Binance real ni se ejecutaron operaciones de trading.
+
 ## ORD-010 · Episodios, denominador y políticas en la API
 - Estado: ENTREGADA, pendiente de revisión de Claude.
 - Fecha: 11 de diciembre de 2026 (America/La_Paz).
