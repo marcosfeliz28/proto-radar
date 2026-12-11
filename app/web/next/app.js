@@ -6,10 +6,17 @@ const fixture = (name) => fetch(`../fixtures/${name}`, { cache: 'no-store' }).th
   return r.json();
 });
 const text = (node, value) => { node.textContent = value == null ? 'N/D' : String(value); };
-const escNumber = (value, digits = 2) => value === null || value === undefined || !Number.isFinite(Number(value))
-  ? 'N/D' : Number(value).toLocaleString('es-ES', { maximumFractionDigits: digits });
-const pct = (value) => value == null || !Number.isFinite(Number(value)) ? 'N/D' : `${escNumber(value, 1)}%`;
-const rFmt = (value) => value == null || !Number.isFinite(Number(value)) ? 'N/D' : `${Number(value).toFixed(4).replace(/0+$/, '').replace(/\.$/, '')} R`;
+const escNumber = (value, digits = 2, minimumFractionDigits = 0) =>
+  value == null || !Number.isFinite(Number(value)) ? 'N/D' :
+    Number(value).toLocaleString('es-ES', { minimumFractionDigits, maximumFractionDigits: digits });
+const withUnit = (value, unit, digits, minimumDigits = 0) => {
+  const number = escNumber(value, digits, minimumDigits);
+  return number === 'N/D' ? number : number + unit;
+};
+const pct = (value) => withUnit(value, '%', 1);
+const costPct = (value) => withUnit(value, ' %', 2, 2);
+const rFmt = (value) => withUnit(value, ' R', 4);
+const localizedDiagnostic = (message) => message.replace(/\b(\d+)\.(\d+)\b/g, '$1,$2');
 const dateFmt = (value) => value == null ? 'N/D' : new Date(value).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }) + ' UTC';
 const categories = {
   en_curso: ['En curso', 'running'], recuperando: ['Recuperando datos', 'recovering'],
@@ -18,6 +25,31 @@ const categories = {
 };
 const categoryLabels = Object.fromEntries(Object.entries(categories).map(([key, value]) => [key, value[0]]));
 const coverageLabels = {
+  api_pause: 'Proveedor en pausa',
+  retry_backoff: 'En espera del próximo reintento',
+  provider_data_error: 'Error en los datos del proveedor',
+  initial_trades_not_fetched: 'Operaciones iniciales pendientes de descarga',
+  initial_pagination_incomplete: 'Paginación inicial incompleta',
+  initial_interval_mismatch: 'El intervalo inicial no coincide',
+  initial_window_not_closed: 'La ventana inicial sigue abierta',
+  initial_window_unavailable: 'Ventana inicial no disponible',
+  initial_terminal_proof_missing: 'Falta evidencia del fin de la paginación inicial',
+  initial_trades_invalid: 'Operaciones iniciales inválidas',
+  initial_trade_id_gap: 'Salto en la secuencia de operaciones iniciales',
+  initial_trade_time_regression: 'Operaciones iniciales fuera de orden cronológico',
+  trade_history_unavailable: 'Historial de operaciones no disponible',
+  trade_page_ceiling: 'Límite de páginas de operaciones alcanzado',
+  horizon_unknown_after_progress: 'Horizonte desconocido con seguimiento previo',
+  progress_after_frozen_horizon: 'Seguimiento posterior al horizonte fijado',
+  horizon_before_initial_close: 'El horizonte termina antes del cierre inicial',
+  invalid_candle: 'Vela inválida',
+  closed_candles_not_fetched: 'Velas cerradas pendientes de descarga',
+  expiry_close_not_fetched: 'Cierre al vencimiento pendiente de descarga',
+  short_page: 'Última página de operaciones',
+  empty_page: 'Sin más operaciones',
+  past_end: 'Fin del intervalo alcanzado',
+  outcome_decided: 'Resultado determinado',
+  entry_partial: 'Cobertura inicial parcial',
   observing: 'En observación', pending_candles: 'Velas pendientes',
   pending_initial: 'Fuente inicial pendiente', complete: 'Completa',
   unverifiable: 'No verificable', candles_unavailable: 'Velas no disponibles',
@@ -26,7 +58,10 @@ const coverageLabels = {
   initial_page_ceiling: 'Límite de páginas iniciales',
   invalid: 'Registro inválido', legacy_unverified: 'Historial no verificable', gap: 'Hueco de datos',
 };
-const coverageLabel = (code) => coverageLabels[code] || 'Motivo no catalogado';
+const coverageLabel = (code) => {
+  if (code == null) return 'Sin información de cobertura';
+  return Object.hasOwn(coverageLabels, code) ? coverageLabels[code] : 'Motivo no catalogado';
+};
 const policies = [['tp1', 'TP1'], ['tp2', 'TP2'], ['tp3', 'TP3']];
 let state = null;
 let episodes = null;
@@ -193,9 +228,9 @@ function renderRadarCard(row) {
   }
   article.append(grid);
   const reasons = element('div', 'reason-list');
-  for (const reason of row.reasons || []) reasons.append(element('span', 'reason-chip', reason));
-  for (const warning of row.warnings || []) reasons.append(element('span', 'reason-chip warning-chip', warning));
-  for (const block of row.blocks || []) reasons.append(element('span', 'reason-chip block-chip', `Bloqueo: ${block}`));
+  for (const reason of row.reasons || []) reasons.append(element('span', 'reason-chip', localizedDiagnostic(reason)));
+  for (const warning of row.warnings || []) reasons.append(element('span', 'reason-chip warning-chip', localizedDiagnostic(warning)));
+  for (const block of row.blocks || []) reasons.append(element('span', 'reason-chip block-chip', `Bloqueo: ${localizedDiagnostic(block)}`));
   if (reasons.childElementCount) article.append(reasons);
   const foot = element('div', 'radar-card-foot');
   foot.append(element('span', 'score-chip', `Score ${escNumber(row.score, 0)}/100 · reglas, no probabilidad`));
@@ -242,11 +277,11 @@ function renderDetail(symbol) {
   for (const [title, values, style] of [['Motivos', row.reasons, ''], ['Advertencias', row.warnings, 'warning-chip'], ['Bloqueos', row.blocks, 'block-chip']]) {
     const group = element('div', 'detail-reasons'); group.append(element('h3', '', title));
     const list = element('ul', 'reason-bullets');
-    for (const value of values || []) list.append(element('li', style, value));
+    for (const value of values || []) list.append(element('li', style, localizedDiagnostic(value)));
     if (!values?.length) list.append(element('li', 'muted', 'Ninguno registrado.'));
     group.append(list); reasonPanel.append(group);
   }
-  reasonPanel.append(element('p', 'filter-note', `Filtro de señal: TP${row.rr_target ?? 'N/D'} ≥ ${row.min_net_rr ?? 'N/D'} R · costes estimados ${pct(row.cost_pct)} · score ${escNumber(row.score, 0)}/100, no probabilidad.`));
+  reasonPanel.append(element('p', 'filter-note', `Filtro de señal: TP${row.rr_target ?? 'N/D'} ≥ ${rFmt(row.min_net_rr)} · costes estimados ${costPct(row.cost_pct)} · score ${escNumber(row.score, 0)}/100, no probabilidad.`));
   host.append(reasonPanel);
   host.append(setupButton(row, 'secondary-button detail-copy'));
   if (radarApi && records.length) {
@@ -279,7 +314,7 @@ function renderEpisode(item) {
   const card = element('article', `episode-card ${style === 'unknown' ? 'unverified' : ''}`);
   const head = element('div', 'episode-head'); const idBox = element('div'); idBox.append(element('h3', '', item.symbol), element('span', 'muted', `Abierto ${dateFmt(item.opened_ms)}`)); head.append(idBox, element('span', `category-badge ${style}`, label)); card.append(head);
   const values = element('div', 'episode-facts');
-  [['Entrada', escNumber(item.entry, 8)], ['Stop', escNumber(item.stop, 8)], ['Horizonte', `${item.track_hours ?? 'N/D'} h`], ['Cubierto hasta', dateFmt(item.coverage?.through_ms)]].forEach(([name, value]) => { const cell = element('div', 'fact'); cell.append(element('span', 'metric-label', name), element('strong', '', value)); values.append(cell); }); card.append(values);
+  [['Entrada', escNumber(item.entry, 8)], ['Stop', escNumber(item.stop, 8)], ['Horizonte', `${withUnit(item.track_hours, ' h', 4)}`], ['Cubierto hasta', dateFmt(item.coverage?.through_ms)]].forEach(([name, value]) => { const cell = element('div', 'fact'); cell.append(element('span', 'metric-label', name), element('strong', '', value)); values.append(cell); }); card.append(values);
   const coverageText = `Cobertura: ${coverageLabel(item.coverage?.reason || item.coverage?.status)}${item.coverage?.attempts ? ` · ${item.coverage.attempts} intentos` : ''}`;
   card.append(element('p', 'coverage-detail', coverageText));
   if (item.category === 'no_verificable') {
@@ -319,12 +354,12 @@ function renderResults() {
   const groups = element('ul', 'reason-bullets');
   for (const group of cohort.config_groups || []) {
     groups.append(element('li', '', (group.strategy_version ?? 'N/D') +
-      ' · objetivo TP' + escNumber(group.rr_target, 0) + ' · coste ' + pct(group.cost_pct) +
+      ' · objetivo TP' + escNumber(group.rr_target, 0) + ' · coste ' + costPct(group.cost_pct) +
       ' · horizonte ' + (group.track_hours == null ? 'N/D' : group.track_hours + ' h') +
       ' · episodios ' + escNumber(group.episodes, 0)));
   }
   config.replaceChildren(element('h3', '', 'Configuraciones de la cohorte'), groups);
-  text($('filter-values'), `TP${results.filter?.rr_target ?? 'N/D'} · beneficio/riesgo neto mínimo ${escNumber(results.filter?.min_net_rr, 4)} R`);
+  text($('filter-values'), `TP${results.filter?.rr_target ?? 'N/D'} · beneficio/riesgo neto mínimo ${rFmt(results.filter?.min_net_rr)}`);
   $('policy-grid').replaceChildren(...policies.map(([key, label]) => renderPolicy(label, results.policies?.[key])));
   const notes = results.notes || []; text($('sample-note'), notes.join(' '));
   $('no-sample-toggle').textContent = resultFile === 'results.json' ? 'Ver estado sin muestra' : 'Volver a la muestra ficticia';

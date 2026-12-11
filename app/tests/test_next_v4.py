@@ -1,9 +1,12 @@
 """Integración de /next/ con el radar local y Chromium opcional."""
 from __future__ import annotations
 
+import ast
 import http.client
 import importlib.util
+import json
 import os
+import re
 import shutil
 import tempfile
 import threading
@@ -28,13 +31,66 @@ def serve(test, server):
     return f'http://127.0.0.1:{server.server_port}'
 
 
+def literal_codes(expression):
+    # Extract result literals, skipping conditions and dictionary lookups.
+    if isinstance(expression, ast.Constant) and isinstance(expression.value, str):
+        return {expression.value}
+    if isinstance(expression, ast.IfExp):
+        return literal_codes(expression.body) | literal_codes(expression.orelse)
+    if isinstance(expression, ast.BoolOp):
+        return set().union(*(literal_codes(value) for value in expression.values))
+    return set()
+
+
+class CoverageCatalogTests(unittest.TestCase):
+    def test_panel_knows_all_engine_coverage_codes(self):
+        app = Path(__file__).resolve().parents[1]
+        script = (app / 'web/next/app.js').read_text(encoding='utf-8')
+        catalog = script.split('const coverageLabels = {', 1)[1].split('};', 1)[0]
+        translated = set(re.findall(r"\b(\w+):\s*'[^']+'", catalog))
+
+        fields = {'coverage_status', 'coverage_reason', 'terminal_reason', 'terminal_cause'}
+        # The engine also emits these fields through helper arguments and locals.
+        argument_positions = {
+            '_pending': (1, 2), 'mark_pending': (0,), 'close_unverifiable': (2, 3),
+            '_finish_missing': (2,), 'consume_entry_page': (4,),
+        }
+        locals_with_codes = {'reason', 'kind', 'terminal_reason', 'quality', 'cause'}
+        for filename in ('scanner.py', 'tracker.py'):
+            tree = ast.parse((app / 'protoradar' / filename).read_text(encoding='utf-8'))
+            emitted = set()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.keyword) and node.arg in fields:
+                    emitted.update(literal_codes(node.value))
+                if isinstance(node, ast.Assign):
+                    for target in node.targets:
+                        if isinstance(target, ast.Name) and target.id in locals_with_codes:
+                            emitted.update(literal_codes(node.value))
+                        if (isinstance(target, ast.Subscript) and isinstance(target.slice, ast.Constant)
+                                and target.slice.value in fields):
+                            emitted.update(literal_codes(node.value))
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+                    for index in argument_positions.get(node.func.id, ()):
+                        if index < len(node.args):
+                            emitted.update(literal_codes(node.args[index]))
+                if isinstance(node, ast.FunctionDef) and node.name == '_pending':
+                    for default in node.args.defaults:
+                        emitted.update(literal_codes(default))
+                if isinstance(node, ast.FunctionDef) and node.name in {'_validated_initial', 'fetch_block'}:
+                    for result in (value.value for value in ast.walk(node) if isinstance(value, ast.Return)):
+                        emitted.update(literal_codes(result.elts[1] if isinstance(result, ast.Tuple) else result))
+            with self.subTest(module=filename):
+                self.assertTrue(emitted)
+                self.assertEqual(emitted - translated, set(), 'Códigos emitidos sin traducción')
+
+
 class NextV4Tests(unittest.TestCase):
     def setUp(self):
         directory = self.enterContext(tempfile.TemporaryDirectory())
         self.store = Store(str(Path(directory) / 'radar.sqlite'))
         self.store.init()
         source = serve(self, fake_binance.make())
-        self.cfg = Config(port=0, request_gap_ms=0, retries=0, api_base=source)
+        self.cfg = Config(port=0, request_gap_ms=0, retries=0, api_base=source, min_net_rr=1.25)
         client = BinanceClient(self.cfg, self.store)
         self.addCleanup(client.close)
         self.scanner = Scanner(self.cfg, client, self.store)
@@ -65,10 +121,20 @@ class NextV4Tests(unittest.TestCase):
         self.assertNotIn(b'data-radar-api', self.request('/')[2])
         self.assertEqual(self.request('/fixtures/state.json')[0], 404)
 
+    def test_engine_episodes_and_results_show_coverage_and_excluded_excursions(self):
+        episodes = json.loads(self.request('/api/episodes')[2])['episodes']
+        opened = next(episode for episode in episodes if episode['symbol'] == 'PUMPUSDT')
+        self.assertEqual(opened['category'], 'en_curso')
+        self.assertEqual(opened['coverage']['reason'], 'initial_trades_not_fetched')
+
+        self.seed_episodes()
+        results = json.loads(self.request('/api/results')[2])
+        self.assertEqual(results['excursions']['sample'], results['coverage']['completado'] - 1)
+        self.assertIn('Excursiones: 1 episodio completado sin MFE y MAE finitos.', results['notes'])
+
     def seed_episodes(self):
         now = self.scanner.snapshot()['server_now_ms']
         insert = test_results_v4.ResultsV4Tests.add
-        insert(self, 'NEXTOPEN', now - 60_000)
         insert(self, 'NEXTRECOVER', now - 1_500_000)
         insert(self, 'NEXTOVERDUE', now - 7_200_000, market_deadline_ms=now - 1)
         insert(self, 'NEXTGAP', now - 400_000, closed=now - 200_000, metric_valid=False,
@@ -83,6 +149,8 @@ class NextV4Tests(unittest.TestCase):
         }
         insert(self, 'NEXTOVERLAP', now - 1_200_000, closed=now - 300_000,
                policy_results=policy_results)
+        insert(self, 'NEXTBADMFE', now - 700_000, closed=now - 100_000,
+               mfe_r=float('inf'), policy_results=policy_results)
         for index in range(22):
             insert(self, f'NEXT{index:02}', now - 1_000_000 - index * 300_000,
                    closed=now - 100_000, rr_target=1 if index == 0 else 2, policy_results=policy_results)
@@ -147,12 +215,21 @@ class NextV4Tests(unittest.TestCase):
             page.locator('.radar-card').filter(has=page.locator('.copy-button')).first.locator('.symbol-button').click()
             page.get_by_role('heading', name='Historial reciente').wait_for()
             self.assertFalse(page.locator('.detail-copy').is_disabled())
+            detail_filter = page.locator('#detail-content .filter-note')
+            self.assertIn('1,25 R', detail_filter.inner_text())
+            self.assertIn('0,14 %', detail_filter.inner_text())
             snapshot('detalle')
             page.get_by_role('button', name='Volver al radar').click()
             page.locator('#view-radar').wait_for()
             page.locator('[data-route=tracking]:visible').click()
             page.locator('#more-episodes').wait_for()
             self.assertEqual(page.locator('.episode-card').count(), 20)
+            engine_episode = page.locator('.episode-card').filter(
+                has=page.get_by_role('heading', name='PUMPUSDT', exact=True))
+            self.assertIn('Cobertura: Operaciones iniciales pendientes de descarga',
+                          engine_episode.inner_text())
+            if capture:
+                page.screenshot(path=str(Path(capture) / f'{width}-seguimiento-ord014.png'))
             page.locator('#category-filter').select_option('completado')
             page.wait_for_function("() => document.querySelectorAll('.episode-card .complete').length === 20")
             with page.expect_request(lambda request: 'offset=20' in request.url):
@@ -167,7 +244,9 @@ class NextV4Tests(unittest.TestCase):
             self.assertEqual(page.evaluate('window.scrollY'), before)
             page.locator('#category-filter').select_option('no_verificable')
             page.locator('.episode-card.unverified').first.wait_for()
-            self.assertIn('N/D', page.locator('.episode-card.unverified').first.inner_text())
+            unverified = page.locator('.episode-card.unverified').first.inner_text()
+            self.assertIn('N/D', unverified)
+            self.assertIn('0,5 R', unverified)
             self.assertEqual(page.locator('#tracking-summary .excluded strong').inner_text(), '1')
             self.assertTrue(any(parse_qs(url.query).get('category') == ['no_verificable'] for url in requests))
             page.evaluate('window.scrollTo(0, 0)')
@@ -178,7 +257,8 @@ class NextV4Tests(unittest.TestCase):
             self.assertEqual(page.locator('.policy-label').all_text_contents(), ['TP1', 'TP2', 'TP3'])
             self.assertIn('Configuraciones de la cohorte', page.locator('#config-groups').inner_text())
             self.assertIn('Plazo de recuperación vencido', page.locator('#cause-line').inner_text())
-            self.assertTrue(page.locator('#sample-note').inner_text())
+            self.assertIn('1,25 R', page.locator('.policy-card').first.inner_text())
+            self.assertIn('Excursiones: 1 episodio', page.locator('#sample-note').inner_text())
             snapshot('resultados')
             self.assertEqual(errors, [])
             if exercise_states:
