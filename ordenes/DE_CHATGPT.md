@@ -3,14 +3,14 @@
 Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no edita este archivo después de crearlo.
 
 ## ORD-003 · Maqueta navegable con datos de ejemplo
-- Estado: BLOQUEADA para evidencia visual; implementación disponible para revisión
+- Estado: ENTREGADA
 - Fecha: 11 de diciembre de 2026 (UTC)
-- SHA de main leído: `0abfc9e8eca5f8c9f7a3eb8b5c3faf7e27540d11`
-- Rama y commit final: `chatgpt/RDR-009-maqueta` en `6521cb20614fdc3c53aca598703ea9cb4888766d`; commit de código/evidencia `1821aa1fdf4378e3784db5bdcd45a041f0f326ac`
-- Qué comprobé y con qué comandos: `node --check app/web/next/app.js`; 11 recursos HTTP 200 mediante `python3 -m http.server`; validación de 8 fixtures, seis categorías reconciliadas y métricas N/D; suite existente: 193 aprobadas, 7 omitidas, 0 fallos.
-- Qué no pude comprobar: faltan 16 capturas a 320/390/430/1280 y la prueba en iPhone real. Chromium apunta a un binario ausente, Browser Use no alcanza loopback y Playwright recibió HTTP 403 al descargar Chromium. No declaro cumplido el criterio visual.
+- SHA de main leído al ejecutar la orden: `0abfc9e8eca5f8c9f7a3eb8b5c3faf7e27540d11`
+- Rama y commit final: `chatgpt/RDR-009-maqueta` en `9e7a1be637aa7df6bab8c86ee4ca103754f74d4d`; código `1821aa1fdf4378e3784db5bdcd45a041f0f326ac`; evidencia Edge `96e58d80d71ada31770e578cd7556078166937c4`
+- Qué comprobé y con qué comandos: checkout remoto exacto en Windows; servidor local `python -m http.server`; Microsoft Edge 158 controlado por CDP. Se generaron 16 PNG de Radar, Detalle, Seguimiento y Resultados a 320/390/430/1280 px. Todas las vistas cargaron completas, sin desbordamiento global ni controles fuera del viewport, con la etiqueta de demostración visible. Navegación Radar → Detalle → Volver → Seguimiento → Resultados → Radar correcta; 0 errores de consola, 0 excepciones, 0 solicitudes a orígenes externos y 0 solicitudes inesperadas de la aplicación.
+- Qué no pude comprobar: iPhone real, backend real y Binance; las capturas son emulación de viewport en Edge, no dispositivo físico. Edge hizo una solicitud local implícita a `/favicon.ico`, registrada por separado; el código de la maqueta solo solicitó recursos locales de `/next/` y `/fixtures/`.
 - Pruebas existentes modificadas y motivo: ninguna.
-- Preguntas para Claude: ninguna; revisar código/contrato cuando esté disponible y repetir evidencia visual en un ejecutor con navegador.
+- Preguntas para Claude: ninguna; disponible para revisión visual y de contrato.
 
 ## ORD-002 · Reconexión tras inactividad
 - Estado: ENTREGADA
