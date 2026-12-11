@@ -99,6 +99,7 @@ class Config:
     pull_max: float = 12.0
     min_listing_days: int = 7
     track_hours: int = 24          # horas de seguimiento MFE/MAE por señal
+    recovery_grace_hours: int = 6  # plazo adicional para recuperar datos dentro del horizonte
     track_max: int = 10            # máximo de peticiones extra de seguimiento por ciclo
     track_trade_pages: int = 20    # límite persistido de páginas aggTrades por entrada
     telegram_token: str = ''
@@ -187,6 +188,7 @@ class Config:
             pull_max=pull_max,
             min_listing_days=_number(env, 'MIN_LISTING_DAYS', d.min_listing_days, 0, 365, int),
             track_hours=_number(env, 'TRACK_HOURS', d.track_hours, 1, 168, int),
+            recovery_grace_hours=_number(env, 'RECOVERY_GRACE_HOURS', d.recovery_grace_hours, 1, 72, int),
             track_max=_number(env, 'TRACK_MAX', d.track_max, 0, 30, int),
             track_trade_pages=_number(env, 'TRACK_TRADE_PAGES', d.track_trade_pages, 1, 200, int),
             telegram_token=token,

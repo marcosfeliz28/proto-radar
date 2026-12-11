@@ -9,6 +9,7 @@ from .config import Config
 from .indicators import atr_wilder, ema, macd_hist, round_tick, rsi_series, vwap
 
 CONFIRMED = 'CONFIRMACION TECNICA'
+STRATEGY_VERSION = 'short-pump-1'
 WATCH = 'VIGILANCIA'
 BLOCKED = 'BLOQUEADA'
 MIN_CANDLES = 100

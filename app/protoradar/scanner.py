@@ -12,13 +12,12 @@ from . import __version__
 from .analysis import CONFIRMED, analyze, has_pump
 from .binance import ApiError, RateLimited
 from .notify import outcome_message, signal_message
-from .tracker import advance
+from .tracker import advance, close_unverifiable, initialize_recovery
 
 log = logging.getLogger('radar.scan')
 STALE_TICKER_MS = 10 * 60 * 1000
 CANDLE_MS = 300_000
 TRADE_PAGE_SIZE = 1000
-TRADE_HISTORY_MS = 48 * 3_600_000
 # Un seguimiento muy activo no consume por sí solo todo el presupuesto del ciclo.
 REQUESTS_PER_OUTCOME = 2
 
@@ -283,7 +282,7 @@ class Scanner:
         return packet
 
     def track(self, klines_by_symbol, now_ms, *, allow_fetch=True):
-        """Recupera cobertura antes de vencer, con paginación y presupuesto explícito.
+        """Recupera cobertura hasta su plazo operativo, con presupuesto explícito.
 
         Todos los cálculos de este pase usan un único corte de datos, fijado antes
         de pedir red. TRACK_MAX cuenta peticiones, no símbolos. Cada resultado
@@ -305,10 +304,19 @@ class Scanner:
             requests_for_item = 0
             needs_more = False
             paused_here = False
+            terminal_pass = False
+            retry_wait = False
 
-            def can_fetch():
-                return (allow_fetch and not self._api_paused() and self.cfg.track_max > extra
-                        and requests_for_item < REQUESTS_PER_OUTCOME and o['symbol'] not in unavailable)
+            def fetch_block():
+                if not allow_fetch or self._api_paused():
+                    return 'api_pause'
+                if retry_wait:
+                    previous = before.get('coverage_reason')
+                    return previous if previous not in (None, 'api_pause', 'request_budget') else 'retry_backoff'
+                if (o['symbol'] in unavailable or self.cfg.track_max <= extra
+                        or requests_for_item >= REQUESTS_PER_OUTCOME):
+                    return 'request_budget'
+                return None
 
             def mark_pending(reason):
                 nonlocal needs_more
@@ -323,17 +331,23 @@ class Scanner:
                         o['data_quality'] = kind
 
             try:
-                if o.get('outcome_version') not in (2, 3):
+                if o.get('outcome_version') in (2, 3):
+                    initialize_recovery(o, track_hours, self.cfg.recovery_grace_hours)
+                if 'market_deadline_ms' not in o or o.get('outcome_version') not in (2, 3):
                     advance(o, [], asof_ms, track_hours, coverage_asof_ms=asof_ms)
                 else:
                     opened = int(o['opened'])
+                    terminal_pass = asof_ms >= o['recovery_deadline_ms']
+                    next_retry = o['next_retry_ms']
+                    retry_wait = not terminal_pass and next_retry is not None and asof_ms < next_retry
                     initial_end = (opened // CANDLE_MS + 1) * CANDLE_MS - 1
                     needs_initial = (opened % CANDLE_MS != 0 and
                                      int(o.get('last_candle', opened - 1)) < initial_end)
                     if needs_initial and initial_end < asof_ms:
                         packet = o.get('entry_coverage')
+                        blocked_reason = None
                         while not (packet and packet.get('complete')):
-                            if opened < asof_ms - TRADE_HISTORY_MS:
+                            if asof_ms > o['initial_source_limit_ms']:
                                 packet = o.setdefault('entry_coverage', dict(start_ms=opened,
                                     end_ms=initial_end, asof_ms=asof_ms, complete=False, trades=[], page_count=0))
                                 packet['reason'] = 'trade_history_unavailable'
@@ -345,9 +359,8 @@ class Scanner:
                                 packet['reason'] = 'trade_page_limit'
                                 mark_pending('trade_page_limit')
                                 break
-                            if not can_fetch():
-                                mark_pending('api_pause' if self._api_paused() or not allow_fetch
-                                             else 'request_budget')
+                            blocked_reason = fetch_block()
+                            if blocked_reason is not None:
                                 break
                             extra += 1
                             requests_for_item += 1
@@ -355,14 +368,28 @@ class Scanner:
                         if o.get('closed') is None:
                             advance(o, [], asof_ms, track_hours,
                                     initial_coverage=packet, coverage_asof_ms=asof_ms)
+                            if blocked_reason is not None and not o.get('initial_coverage_done'):
+                                mark_pending(blocked_reason)
                     # Nada de una vela anterior a la observación se usa mientras
                     # el comienzo del recorrido no tenga evidencia verificable.
                     initial_done = (not needs_initial or
                                     int(o.get('last_candle', opened - 1)) >= initial_end)
+                    if (o.get('closed') is None and not initial_done
+                            and asof_ms > o['initial_source_limit_ms']):
+                        # Un paquete persistido puede decir "complete" y fallar
+                        # la validación del tracker. La fuente ya no se recupera.
+                        close_unverifiable(o, asof_ms, 'initial_source_limit', o['coverage_reason'])
                     if o.get('closed') is None and initial_done:
-                        deadline = opened + int(float(track_hours) * 3_600_000)
+                        deadline = o['market_deadline_ms']
                         target_close = (min(asof_ms, deadline) // CANDLE_MS) * CANDLE_MS - 1
-                        bars = self._candle_map(klines_by_symbol.get(o['symbol'], []), asof_ms)
+                        try:
+                            bars = self._candle_map(klines_by_symbol.get(o['symbol'], []), asof_ms)
+                        except ApiError:
+                            # Un fallo de la caché no reemplaza el intento terminal.
+                            if not terminal_pass:
+                                raise
+                            bars = {}
+                        last_download_start = None
                         while o.get('closed') is None:
                             start = int(o['last_candle']) + 1
                             contiguous = self._contiguous(bars, start, target_close)
@@ -370,14 +397,18 @@ class Scanner:
                                     coverage_asof_ms=asof_ms)
                             if o.get('closed') is not None or int(o['last_candle']) >= target_close:
                                 break
-                            if not can_fetch():
-                                mark_pending('api_pause' if self._api_paused() or not allow_fetch
-                                             else 'request_budget')
-                                break
                             start = int(o['last_candle']) + 1
+                            if last_download_start == start:
+                                mark_pending(o['coverage_reason'])
+                                break
+                            blocked_reason = fetch_block()
+                            if blocked_reason is not None:
+                                mark_pending(blocked_reason)
+                                break
                             count = max(1, min(1000, (target_close - start + 1) // CANDLE_MS))
                             extra += 1
                             requests_for_item += 1
+                            last_download_start = start
                             downloaded = self.client.get('/fapi/v1/klines', expect=list,
                                 symbol=o['symbol'], interval='5m', startTime=start,
                                 endTime=target_close, limit=count)
@@ -397,6 +428,28 @@ class Scanner:
                 unavailable.add(o['symbol'])
                 mark_pending('provider_data_error')
                 log.debug('Cobertura aplazada de %s: %s', o['symbol'], type(error).__name__)
+            previous_packet = before.get('entry_coverage') or {}
+            packet = o.get('entry_coverage') or {}
+            progressed = ((o['last_candle'] is not None and before['last_candle'] is not None
+                           and o['last_candle'] > before['last_candle'])
+                          or len(packet.get('trades', [])) > len(previous_packet.get('trades', []))
+                          or (packet.get('complete') and not previous_packet.get('complete')))
+            attempted = requests_for_item > int(paused_here)
+            if attempted:
+                o['last_attempt_ms'] = asof_ms
+            if progressed:
+                o.update(recovery_attempts=0, next_retry_ms=None, last_progress_ms=asof_ms)
+            elif attempted and not paused_here and o.get('closed') is None and o.get('coverage_pending'):
+                reason = o['coverage_reason']
+                if self._api_paused():
+                    mark_pending('api_pause')
+                elif terminal_pass:
+                    close_unverifiable(o, asof_ms, 'recovery_deadline', reason)
+                    needs_more = False
+                else:
+                    attempts = o['recovery_attempts'] + 1
+                    delay_minutes = min(30, 2 ** min(5, attempts - 1))
+                    o.update(recovery_attempts=attempts, next_retry_ms=asof_ms + delay_minutes * 60_000)
             if needs_more:
                 deferred += 1
             if o != before:
@@ -405,7 +458,8 @@ class Scanner:
                     self.telegram.send(outcome_message(o))
             # Si no se pudo reservar ni una consulta por el presupuesto global,
             # empezar el siguiente pase aquí. Las otras filas en caché sí se usan.
-            if (needs_more and requests_for_item == 0 and allow_fetch
+            if (needs_more and o.get('coverage_reason') == 'request_budget'
+                    and requests_for_item == 0 and allow_fetch
                     and self.cfg.track_max > 0 and extra >= self.cfg.track_max):
                 cursor_can_move = False
             if cursor_can_move:
@@ -464,7 +518,8 @@ class Scanner:
         for r in fresh:
             if r['status'] != CONFIRMED:
                 continue
-            if not self.store.open_outcome(r):
+            outcome_signal = dict(r, recovery_grace_hours=self.cfg.recovery_grace_hours)
+            if not self.store.open_outcome(outcome_signal):
                 # Otra vela de la misma caída actualiza el radar/historial sin
                 # inflar la muestra con seguimientos solapados del mismo símbolo.
                 continue

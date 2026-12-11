@@ -8,7 +8,13 @@ from __future__ import annotations
 
 import math
 
+from .analysis import STRATEGY_VERSION
+from .config import Config
+
 CANDLE_MS = 300_000
+HOUR_MS = 3_600_000
+TRADE_HISTORY_MS = 48 * HOUR_MS
+DEFAULT_RECOVERY_GRACE_HOURS = Config.recovery_grace_hours
 PENDING_QUALITIES = {'pending_initial', 'pending_candles'}
 
 
@@ -95,10 +101,44 @@ def _finish(o, price, close_time, result):
     return o
 
 
-def _finish_missing(o, now_ms, deadline, reason):
+def close_unverifiable(o, asof_ms, cause, reason):
+    """Separa la observación parcial de las métricas de un resultado verificable."""
+    fields = ('coverage_through_ms', 'tp_hit', 'mfe_r', 'mae_r', 'policy_results')
+    o['partial_observation'] = {field: o.get(field) for field in fields}
+    for field in fields:
+        o[field] = None
     _quality(o, 'gap')
-    o.update(coverage_status='unverifiable', coverage_reason=reason)
-    return _finish(o, None, min(now_ms, deadline), 'DATOS_INCOMPLETOS')
+    o.update(coverage_reason=reason, terminal_cause=cause, gross_r=None,
+             tp1_exit_price=None, tp1_closed=None, tp1_result=None)
+    return _finish(o, None, asof_ms, 'DATOS_INCOMPLETOS')
+
+
+def _finish_missing(o, asof_ms, reason):
+    cause = ('initial_source_limit' if reason == 'trade_history_unavailable'
+             else 'recovery_deadline')
+    return close_unverifiable(o, asof_ms, cause, reason)
+
+
+def initialize_recovery(o, track_hours, recovery_grace_hours, *, source='migration_v4'):
+    """Completa los plazos del episodio y conserva las decisiones ya persistidas."""
+    o.setdefault('recovery_source', source)
+    o.setdefault('strategy_version', None)
+    o.setdefault('recovery_grace_ms', recovery_grace_hours * HOUR_MS)
+    o.setdefault('initial_source_limit_ms', o['opened'] + TRADE_HISTORY_MS)
+    o.setdefault('recovery_attempts', 0)
+    o.setdefault('next_retry_ms', None)
+    o.setdefault('last_attempt_ms', None)
+    o.setdefault('last_progress_ms', None)
+    o['tracking_model_version'] = 4
+    if 'track_hours' not in o and track_hours is not None:
+        o.update(track_hours=track_hours, horizon_source='first_advance_configuration')
+        # Sin horas congeladas, ni un eventual plazo heredado puede fijar el horizonte.
+        o.pop('market_deadline_ms', None)
+        o.pop('recovery_deadline_ms', None)
+    hours = _number(o.get('track_hours'))
+    if hours is not None and hours > 0:
+        deadline = o.setdefault('market_deadline_ms', o['opened'] + int(hours * HOUR_MS))
+        o.setdefault('recovery_deadline_ms', deadline + o['recovery_grace_ms'])
 
 
 def _initialize_coverage(o):
@@ -118,7 +158,6 @@ def _initialize_coverage(o):
             o['last_candle'] = o['opened'] // CANDLE_MS * CANDLE_MS - 1
         o['initial_coverage_done'] = (o['opened'] % CANDLE_MS == 0
                                       or o['last_candle'] >= first_close)
-        o['tracking_model_version'] = 3
     o.setdefault('entry_boundary_end_ms', first_close)
     o.setdefault('coverage_through_ms', max(o['opened'] - 1, o['last_candle']))
     o.setdefault('coverage_pending', False)
@@ -310,10 +349,8 @@ def advance(o, klines, now_ms, track_hours=24, *, initial_coverage=None,
         return _finish(o, None, now_ms, 'INVALIDA')
     o.update(entry=entry, risk=risk, stop=stop, opened=opened, targets=targets, cost_pct=costs)
     _initialize_coverage(o)
-    if not had_frozen_horizon:
-        o['track_hours'] = hours
-        o['horizon_source'] = 'first_advance_configuration'
-    deadline = int(opened + hours * 3_600_000)
+    initialize_recovery(o, hours, DEFAULT_RECOVERY_GRACE_HOURS)
+    deadline = o['market_deadline_ms']
     expected_last = deadline // CANDLE_MS * CANDLE_MS - 1
     o['expiry_boundary_ms'] = expected_last
     if o['last_candle'] > expected_last:
@@ -327,16 +364,16 @@ def advance(o, klines, now_ms, track_hours=24, *, initial_coverage=None,
     if not o['initial_coverage_done']:
         if now_ms <= o['entry_boundary_end_ms']:
             _pending(o, 'initial_window_not_closed', 'pending_initial', o['entry_boundary_end_ms'])
-            return (_finish_missing(o, now_ms, deadline, 'initial_window_unavailable')
+            return (_finish_missing(o, now_ms, 'initial_window_unavailable')
                     if finalize_missing else o)
         packet = initial_coverage if initial_coverage is not None else o.get('entry_coverage')
         trades, reason = _validated_initial(packet, o, now_ms)
         if reason:
             _pending(o, reason, 'pending_initial', o['entry_boundary_end_ms'])
-            return _finish_missing(o, now_ms, deadline, reason) if finalize_missing else o
+            return _finish_missing(o, now_ms, reason) if finalize_missing else o
         if expected_last < o['entry_boundary_end_ms']:
             _pending(o, 'horizon_before_initial_close', 'pending_initial')
-            return (_finish_missing(o, now_ms, deadline, 'horizon_before_initial_close')
+            return (_finish_missing(o, now_ms, 'horizon_before_initial_close')
                     if finalize_missing else o)
         if initial_coverage is not None:
             o['entry_coverage'] = initial_coverage
@@ -355,14 +392,14 @@ def advance(o, klines, now_ms, track_hours=24, *, initial_coverage=None,
                 o['last_gap_ms'] = expected_next
             reason = 'invalid_candle' if invalid else 'closed_candles_not_fetched'
             _pending(o, reason, needed_ms=expected_next)
-            return _finish_missing(o, now_ms, deadline, reason) if finalize_missing else o
+            return _finish_missing(o, now_ms, reason) if finalize_missing else o
         _full_candle(o, candle)
         if o['closed'] is not None:
             return o
     if now_ms >= deadline:
         if o['last_candle'] != expected_last or _number(o.get('last_close')) is None:
             _pending(o, 'expiry_close_not_fetched', needed_ms=expected_last)
-            return (_finish_missing(o, now_ms, deadline, 'expiry_close_not_fetched')
+            return (_finish_missing(o, now_ms, 'expiry_close_not_fetched')
                     if finalize_missing else o)
         for i in (1, 2, 3):
             _policy_exit(o, i, o['last_close'], o['last_candle'], 'EXPIRADA')
@@ -386,7 +423,7 @@ def new_outcome(row):
         symbol=row['symbol'], candle=row['candle'], entry=entry, stop=stop,
         risk=stop - entry, opened=opened, last_candle=opened // CANDLE_MS * CANDLE_MS - 1,
         closed=None, result=None, tp_hit=0, mfe_r=0.0, mae_r=0.0, score=row['score'],
-        outcome_version=3, tracking_model_version=3, targets=targets, cost_pct=costs,
+        outcome_version=3, targets=targets, cost_pct=costs, strategy_version=STRATEGY_VERSION,
         rr_target=row.get('rr_target', 2), metric_valid=valid and not initial_pending,
         data_quality=quality, quality_issue=None if valid else 'invalid', data_gaps=0,
         initial_coverage_done=not initial_pending,
@@ -405,4 +442,6 @@ def new_outcome(row):
     if 'track_hours' in row:
         outcome['track_hours'] = _number(row['track_hours'])
         outcome['horizon_source'] = 'signal'
+    grace = row.get('recovery_grace_hours', DEFAULT_RECOVERY_GRACE_HOURS)
+    initialize_recovery(outcome, None, grace, source='signal')
     return outcome

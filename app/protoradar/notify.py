@@ -24,7 +24,8 @@ def signal_message(row, scan_complete=True):
 def outcome_message(o):
     head = f"PROTO RADAR | {o['symbol']} | Seguimiento cerrado: {o['result']}\n"
     if not o.get('metric_valid'):
-        return head + f"Cobertura no verificable ({o.get('data_quality', 'unknown')}). Excluido de las métricas de rendimiento."
+        cause = o.get('terminal_cause') or o.get('data_quality', 'unknown')
+        return head + f"Cobertura no verificable ({cause}). Excluido de las métricas de rendimiento."
     caveat = '\nOrden intravela ambiguo: se supone stop primero.' if o.get('ambiguous') else ''
     return head + f"Extremos OHLC: MFE {o['mfe_r']:.2f}R | MAE {o['mae_r']:.2f}R. Resultado simulado." + caveat
 
