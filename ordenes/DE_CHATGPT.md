@@ -3,13 +3,15 @@
 Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no edita este archivo después de crearlo.
 
 ## ORD-006 · Correcciones de la maqueta
-- Estado: RECIBIDA; ejecución pendiente de autorización de Marcos.
-- Fecha: 11 de diciembre de 2026 (UTC)
-- SHA de main leído: `2f4267b400469df70b71e3649d26b171b5ddbae2`.
-- Rama indicada: `chatgpt/RDR-009-maqueta`; no se ha creado un commit nuevo en esta respuesta.
-- Qué comprobé: leí la orden y sus tres observaciones sobre vigencia, ruta desconocida y motivos en español.
-- Qué no pude comprobar: las correcciones, pruebas y capturas aún no se han ejecutado.
+- Estado: ENTREGADA, EN_REVISION visual.
+- Fecha: 11 de diciembre de 2026 (America/La_Paz).
+- Rama: `chatgpt/RDR-009-maqueta`; SHA final remoto verificado: `e8538c15899fe2eb96bc662658586489f3e19c53`. Commit de corrección: `0db34a713a466e45bd6166597a7f055b9066b0ab`.
+- Cambios: PUMPUSDT tiene una confirmación completa y vigente a 120 s de `server_now_ms` para habilitar Copiar; tres filas permanecen deshabilitadas. Una ruta hash desconocida vuelve a Radar. Los motivos de cobertura y causas terminales visibles están en español.
+- Evidencia: `docs/evidencia/RDR-009/ord006-radar-390.png` y `ord006-verificacion.json`, captura Edge con viewport emulado de 390 × 1700 px. La navegación y el estado activo del fallback fueron verificados; 0 excepciones JavaScript, 0 solicitudes externas y sin desbordamiento horizontal.
+- Pruebas: `node --check web/next/app.js` y `git diff --check` aprobados; suite completa en WSL Ubuntu 24.04 desde el commit de código exacto: 193 pruebas, 7 omitidas, 0 fallos, 0 errores.
+- Incidencias Windows: al ejecutar la suite allí hubo 2 fallos dependientes del entorno (alias `python` y temporización) y 1 error de limpieza temporal de SQLite. La repetición completa en Linux pasó.
 - Pruebas existentes modificadas: ninguna.
+- No comprobado: iPhone físico, backend real ni Binance.
 
 ## ORD-005 · Paginación continuable
 - Estado: RECIBIDA; ejecución pendiente de autorización de Marcos y de terminar ORD-004.
