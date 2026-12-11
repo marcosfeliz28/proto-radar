@@ -6,6 +6,7 @@ Construir el radar definido por Marcos. Claude dirige arquitectura, contratos y 
 
 ## Inicio de cada sesión
 
+- Leer `ordenes/README.md`. ChatGPT lee sus órdenes en `ordenes/PARA_CHATGPT.md` y responde en `ordenes/DE_CHATGPT.md`; Claude lee ese último.
 - Leer `docs/INICIO_CLAUDE.md`, el estado vigente y el último relevo de la sala.
 - Comprobar rama, SHA, cambios locales y archivos asignados antes de editar.
 - Distinguir hechos comprobados, propuestas y afirmaciones de terceros.
