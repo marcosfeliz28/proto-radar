@@ -1,0 +1,41 @@
+{
+  "browser": "Microsoft Edge, CDP viewport emulation 390x1700",
+  "radar": {
+    "view": "view-radar",
+    "enabled": [
+      "PUMPUSDT"
+    ],
+    "disabled": [
+      "WATCHUSDT",
+      "SQUEEZEUSDT",
+      "OLDUSDT"
+    ],
+    "width": 390,
+    "scrollWidth": 390
+  },
+  "fallback": {
+    "view": "view-radar",
+    "active": "radar",
+    "hash": "#radar"
+  },
+  "tracking": {
+    "view": "view-tracking",
+    "coverage": [
+      "Cobertura: En observación",
+      "Cobertura: Velas no disponibles · 3 intentos",
+      "Cobertura: Límite de solicitudes",
+      "Cobertura: Completa",
+      "Cobertura: Velas no disponibles · 8 intentos",
+      "Cobertura: Límite de la fuente inicial",
+      "Cobertura: Límite de páginas iniciales · 2 intentos",
+      "Cobertura: Velas no disponibles · 5 intentos"
+    ],
+    "terminal": [
+      "Causa terminal: Plazo de recuperación vencido",
+      "Causa terminal: Límite de la fuente inicial",
+      "Causa terminal: Límite de páginas iniciales"
+    ]
+  },
+  "exceptions": [],
+  "externalRequests": []
+}

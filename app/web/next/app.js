@@ -17,6 +17,15 @@ const categories = {
   no_verificable: ['No verificable', 'unknown'], excluido_solape: ['Excluido por solape', 'excluded'],
 };
 const categoryLabels = Object.fromEntries(Object.entries(categories).map(([key, value]) => [key, value[0]]));
+const coverageLabels = {
+  observing: 'En observación', pending_candles: 'Velas pendientes',
+  pending_initial: 'Fuente inicial pendiente', complete: 'Completa',
+  unverifiable: 'No verificable', candles_unavailable: 'Velas no disponibles',
+  request_budget: 'Límite de solicitudes', recovery_deadline: 'Plazo de recuperación vencido',
+  initial_source_limit: 'Límite de la fuente inicial',
+  initial_page_ceiling: 'Límite de páginas iniciales',
+};
+const coverageLabel = (code) => coverageLabels[code] || 'Motivo no catalogado';
 const policies = [['tp1', 'TP1'], ['tp2', 'TP2'], ['tp3', 'TP3']];
 let state = null;
 let episodes = null;
@@ -32,7 +41,9 @@ function element(tag, className, value) {
   return node;
 }
 function setRoute(hash) {
-  const route = (hash || '#radar').replace(/^#/, '').split('/')[0];
+  const requestedRoute = (hash || '#radar').replace(/^#/, '').split('/')[0];
+  const route = ['radar', 'detail', 'tracking', 'results'].includes(requestedRoute) ? requestedRoute : 'radar';
+  if (route !== requestedRoute) history.replaceState(null, '', '#radar');
   document.querySelectorAll('.view').forEach((view) => { view.hidden = view.id !== `view-${route}`; });
   document.querySelectorAll('[data-route]').forEach((link) => {
     const active = link.dataset.route === route;
@@ -180,10 +191,10 @@ function renderEpisode(item) {
   const head = element('div', 'episode-head'); const idBox = element('div'); idBox.append(element('h3', '', item.symbol), element('span', 'muted', `Abierto ${dateFmt(item.opened_ms)}`)); head.append(idBox, element('span', `category-badge ${style}`, label)); card.append(head);
   const values = element('div', 'episode-facts');
   [['Entrada', escNumber(item.entry, 8)], ['Stop', escNumber(item.stop, 8)], ['Horizonte', `${item.track_hours ?? 'N/D'} h`], ['Cubierto hasta', dateFmt(item.coverage?.through_ms)]].forEach(([name, value]) => { const cell = element('div', 'fact'); cell.append(element('span', 'metric-label', name), element('strong', '', value)); values.append(cell); }); card.append(values);
-  const coverageText = item.coverage?.reason ? `Cobertura: ${item.coverage.reason.replaceAll('_', ' ')}${item.coverage.attempts ? ` · ${item.coverage.attempts} intentos` : ''}` : `Cobertura: ${item.coverage?.status || 'N/D'}`;
+  const coverageText = `Cobertura: ${coverageLabel(item.coverage?.reason || item.coverage?.status)}${item.coverage?.attempts ? ` · ${item.coverage.attempts} intentos` : ''}`;
   card.append(element('p', 'coverage-detail', coverageText));
   if (item.category === 'no_verificable') {
-    const cause = (item.terminal_cause || 'causa no disponible').replaceAll('_', ' ');
+    const cause = item.terminal_cause ? coverageLabel(item.terminal_cause) : 'Causa no disponible';
     card.append(element('p', 'terminal-cause', `Causa terminal: ${cause}`));
     const partial = item.partial_observation || {};
     const observations = element('div', 'partial-grid');
