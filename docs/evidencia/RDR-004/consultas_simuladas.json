@@ -1,0 +1,161 @@
+{
+  "/api/episodes": {
+    "schema": 1,
+    "generated_ms": 1797004029393,
+    "data_mode": "simulated",
+    "total": 1,
+    "episodes": [
+      {
+        "id": "PUMPUSDT:1797003899999",
+        "symbol": "PUMPUSDT",
+        "opened_ms": 1797004029308,
+        "entry": 1.241757,
+        "stop": 1.3058,
+        "risk": 0.06404300000000007,
+        "targets": [
+          1.1778,
+          1.1137,
+          1.0497
+        ],
+        "score": 90.0,
+        "rr_target": 2,
+        "cost_pct": 0.14,
+        "track_hours": 24.0,
+        "strategy_version": "short-pump-1",
+        "market_deadline_ms": 1797090429308,
+        "recovery_deadline_ms": 1797112029308,
+        "category": "en_curso",
+        "coverage": {
+          "through_ms": 1797004029307,
+          "status": "pending_initial",
+          "reason": "initial_trades_not_fetched",
+          "attempts": 0,
+          "next_retry_ms": null,
+          "last_progress_ms": null,
+          "initial": {
+            "required": true,
+            "complete": false,
+            "pages": null,
+            "trades": null,
+            "terminal_reason": null
+          }
+        },
+        "result": null,
+        "closed_ms": null,
+        "terminal_cause": null,
+        "tp_hit": 0,
+        "mfe_r": 0.0,
+        "mae_r": 0.0,
+        "ambiguous": false,
+        "policies": {
+          "tp1": {
+            "result": null,
+            "net_r": null,
+            "closed_ms": null,
+            "ambiguous": false
+          },
+          "tp2": {
+            "result": null,
+            "net_r": null,
+            "closed_ms": null,
+            "ambiguous": false
+          },
+          "tp3": {
+            "result": null,
+            "net_r": null,
+            "closed_ms": null,
+            "ambiguous": false
+          }
+        },
+        "partial_observation": null
+      }
+    ]
+  },
+  "/api/results": {
+    "schema": 1,
+    "generated_ms": 1797004029397,
+    "data_mode": "simulated",
+    "cohort": {
+      "basis": "episodes_by_opened",
+      "since_ms": null,
+      "until_ms": null,
+      "oldest_opened_ms": 1797004029308,
+      "newest_opened_ms": 1797004029308,
+      "retention_days": 30,
+      "mixed_config": false,
+      "config_groups": [
+        {
+          "strategy_version": "short-pump-1",
+          "rr_target": 2,
+          "cost_pct": 0.14,
+          "track_hours": 24.0,
+          "episodes": 1
+        }
+      ]
+    },
+    "signals_confirmed": 1,
+    "coverage": {
+      "episodes": 1,
+      "en_curso": 1,
+      "recuperando": 0,
+      "vencido_pendiente": 0,
+      "completado": 0,
+      "no_verificable": 0,
+      "excluido_solape": 0,
+      "no_verificable_by_cause": {
+        "recovery_deadline": 0,
+        "initial_source_limit": 0,
+        "initial_page_ceiling": 0,
+        "invalid": 0,
+        "legacy_unverified": 0,
+        "gap": 0
+      },
+      "reconciled": true
+    },
+    "filter": {
+      "rr_target": 2,
+      "min_net_rr": 1.0
+    },
+    "primary_policy": "tp1",
+    "policies": {
+      "tp1": {
+        "sample": 0,
+        "target": 0,
+        "stop": 0,
+        "expired": 0,
+        "target_rate": null,
+        "expectancy_r": null,
+        "profit_factor": null,
+        "ambiguous": 0
+      },
+      "tp2": {
+        "sample": 0,
+        "target": 0,
+        "stop": 0,
+        "expired": 0,
+        "target_rate": null,
+        "expectancy_r": null,
+        "profit_factor": null,
+        "ambiguous": 0
+      },
+      "tp3": {
+        "sample": 0,
+        "target": 0,
+        "stop": 0,
+        "expired": 0,
+        "target_rate": null,
+        "expectancy_r": null,
+        "profit_factor": null,
+        "ambiguous": 0
+      }
+    },
+    "excursions": {
+      "sample": 0,
+      "avg_mfe_r": null,
+      "avg_mae_r": null
+    },
+    "notes": [
+      "Resultados modelados, sin ejecución real."
+    ]
+  }
+}
