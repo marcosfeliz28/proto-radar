@@ -205,8 +205,8 @@ class ScannerV32Tests(unittest.TestCase):
         self.assertTrue(outcome['metric_valid'])
         self.assertGreater(outcome['net_r'], 0)
         self.assertEqual(self.store.stats()['metric_eligible'], 1)
-        self.assertEqual(outcome['entry_coverage']['terminal_reason'], 'short_page')
-        self.assertEqual(outcome['entry_coverage']['trades'][0]['a'], 2)
+        self.assertEqual(outcome['entry_coverage']['terminal_reason'], 'outcome_decided')
+        self.assertEqual(outcome['entry_coverage']['first_id'], 2)
 
     def test_initial_whole_bar_extremes_before_entry_never_invent_stop(self):
         entered = BASE + 120_000
@@ -233,7 +233,8 @@ class ScannerV32Tests(unittest.TestCase):
         self.assertIsNone(first['closed'])
         self.assertFalse(first['metric_valid'])
         self.assertEqual(first['entry_coverage']['next_id'], 1001)
-        self.assertEqual(len(first['entry_coverage']['trades']), 1000)
+        self.assertEqual(first['entry_coverage']['trade_count'], 1000)
+        self.assertNotIn('trades', first['entry_coverage'])
         radar.track({}, radar.client.now_ms())
         self.assertEqual(self.outcome()['result'], 'TP3')
         self.assertTrue(self.outcome()['metric_valid'])
@@ -251,22 +252,18 @@ class ScannerV32Tests(unittest.TestCase):
         self.assertEqual(self.outcome()['entry_coverage']['terminal_reason'], 'empty_page')
         self.assertTrue(self.outcome()['metric_valid'])
 
-    def test_total_trade_page_cap_keeps_unknown_until_config_is_increased(self):
+    def test_total_trade_page_ceiling_closes_unverifiable(self):
         entered = BASE + 120_000
-        trades = [dict(a=i + 1, T=entered + i, p='100') for i in range(1000)]
-        trades.append(dict(a=1001, T=entered + 1500, p='84'))
-        radar = self.scanner(BASE + STEP + 1, trades={'TESTUSDT': trades}, track_trade_pages=1)
+        trades = [dict(a=i + 1, T=entered + i, p='100') for i in range(25_500)]
+        radar = self.scanner(BASE + STEP + 1, trades={'TESTUSDT': trades},
+                             track_trade_page_ceiling=20)
         self.store.open_outcome(self.row(opened=entered))
-        radar.track({}, radar.client.now_ms())
-        radar.track({}, radar.client.now_ms())
-        self.assertEqual(len(radar.client.calls), 1)
-        self.assertIsNone(self.outcome()['closed'])
+        for _ in range(10):
+            radar.track({}, radar.client.now_ms())
+        self.assertEqual(len(radar.client.calls), 20)
+        self.assertIsNotNone(self.outcome()['closed'])
         self.assertFalse(self.outcome()['metric_valid'])
-        self.assertEqual(self.outcome()['entry_coverage']['reason'], 'trade_page_limit')
-        radar.cfg = radar.cfg.with_overrides(track_trade_pages=2)
-        radar.track({}, radar.client.now_ms())
-        self.assertEqual(self.outcome()['result'], 'TP3')
-        self.assertTrue(self.outcome()['metric_valid'])
+        self.assertEqual(self.outcome()['terminal_cause'], 'initial_page_ceiling')
 
     def test_trade_pause_preserves_prefix_and_uses_same_cursor_after_resume(self):
         entered = BASE + 120_000
@@ -402,8 +399,9 @@ class ScannerV32Tests(unittest.TestCase):
 
     def test_new_config_budgets_validate_and_tp1_cost_warning_is_explicit(self):
         cfg = Config.from_env(dict(REBOUND_COUNT='3', DATA_LIMIT_5M='650', TRACK_TRADE_PAGES='25'))
-        self.assertEqual((cfg.rebound_count, cfg.data_limit_5m, cfg.track_trade_pages), (3, 650, 25))
-        for settings in ({'DATA_LIMIT_5M': '1001'}, {'REBOUND_COUNT': '-1'}, {'TRACK_TRADE_PAGES': '0'}):
+        self.assertEqual((cfg.rebound_count, cfg.data_limit_5m, cfg.track_trade_page_ceiling), (3, 650, 500))
+        self.assertTrue(any('TRACK_TRADE_PAGES' in warning for warning in cfg.warnings))
+        for settings in ({'DATA_LIMIT_5M': '1001'}, {'REBOUND_COUNT': '-1'}, {'TRACK_TRADE_PAGE_CEILING': '19'}):
             with self.assertRaises(ConfigError):
                 Config.from_env(settings)
         self.assertTrue(Config(rr_target=1).warnings)
@@ -441,7 +439,7 @@ class ScannerV32Tests(unittest.TestCase):
                 self.assertIsNone(outcome['closed'])
                 self.assertFalse(outcome['metric_valid'])
                 self.assertFalse(outcome['entry_coverage']['complete'])
-                self.assertEqual(outcome['entry_coverage']['trades'], [])
+                self.assertEqual(outcome['entry_coverage']['trade_count'], 0)
 
     def test_new_signal_freezes_horizon_despite_later_configuration_shortening(self):
         radar = self.scanner(candles={'TESTUSDT': bars(BASE - STEP, 289)}, track_hours=24)

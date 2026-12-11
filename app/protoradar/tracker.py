@@ -7,6 +7,7 @@ supuesto explícito de stop primero cuando el orden es ambiguo.
 from __future__ import annotations
 
 import math
+import hashlib
 
 from .analysis import STRATEGY_VERSION
 from .config import Config
@@ -243,6 +244,69 @@ def _initial_trades(o, packet, trades):
     return o
 
 
+def new_entry_coverage(o, asof_ms):
+    end = o.get('entry_boundary_end_ms', (o['opened'] // CANDLE_MS + 1) * CANDLE_MS - 1)
+    return dict(version=4, start_ms=o['opened'], end_ms=end,
+                next_id=None, page_count=0, trade_count=0, first_id=None, last_id=None,
+                first_trade_ms=None, last_trade_ms=None, price_min=None, price_max=None,
+                digest='', complete=False, terminal_reason=None, asof_ms=asof_ms)
+
+
+def consume_entry_page(o, packet, trades, asof_ms, terminal_reason=None):
+    """Apply one validated contiguous page, retaining only a compact checkpoint."""
+    for trade in trades:
+        trade_id, timestamp, raw_price = trade['a'], trade['T'], trade['p']
+        price = float(raw_price)
+        packet['digest'] = hashlib.sha256(
+            (packet['digest'] + f'|{trade_id}:{timestamp}:{raw_price}').encode('utf-8')
+        ).hexdigest()
+        packet['trade_count'] += 1
+        if packet['first_id'] is None:
+            packet['first_id'], packet['first_trade_ms'] = trade_id, timestamp
+        packet['last_id'], packet['last_trade_ms'] = trade_id, timestamp
+        packet['next_id'] = trade_id + 1
+        packet['price_min'] = price if packet['price_min'] is None else min(packet['price_min'], price)
+        packet['price_max'] = price if packet['price_max'] is None else max(packet['price_max'], price)
+        o['coverage_through_ms'] = timestamp
+        o['last_close'] = price
+        o['mae_r'] = round(max(o['mae_r'], (price - o['entry']) / o['risk']), 6)
+        o['mfe_r'] = round(max(o['mfe_r'], (o['entry'] - price) / o['risk']), 6)
+        if price >= o['stop']:
+            for index in (1, 2, 3):
+                _policy_exit(o, index, price, timestamp, 'STOP')
+            result = 'STOP' if not o['tp_hit'] else f"TP{o['tp_hit']}+STOP"
+            packet.update(complete=True, terminal_reason='outcome_decided', asof_ms=asof_ms)
+            _covered(o)
+            _finish(o, price, timestamp, result)
+            break
+        for index, target in enumerate(o['targets'], 1):
+            if price <= target:
+                o['tp_hit'] = max(o['tp_hit'], index)
+                _policy_exit(o, index, target, timestamp, f'TP{index}')
+        if o['tp_hit'] >= 3:
+            packet.update(complete=True, terminal_reason='outcome_decided', asof_ms=asof_ms)
+            _covered(o)
+            _finish(o, o['targets'][2], timestamp, 'TP3')
+            break
+    packet['page_count'] += 1
+    packet['asof_ms'] = asof_ms
+    if o.get('closed') is None and terminal_reason:
+        packet.update(complete=True, terminal_reason=terminal_reason)
+    if packet['complete']:
+        o['initial_coverage_done'] = True
+        o['initial_coverage_evidence'] = dict(method='aggTrades', **{
+            key: packet[key] for key in ('start_ms', 'end_ms', 'asof_ms', 'trade_count',
+                'first_id', 'last_id', 'first_trade_ms', 'last_trade_ms', 'terminal_reason',
+                'page_count', 'digest')})
+        o['last_candle'] = o['entry_boundary_end_ms']
+        if o.get('closed') is None:
+            o['coverage_through_ms'] = o['entry_boundary_end_ms']
+            if packet['trade_count'] == 0:
+                o['last_close'] = o['entry']
+            _covered(o)
+    return packet
+
+
 def _candle_map(klines, after, before):
     """Prepara velas completas; duplicados distintos no se resuelven arbitrariamente."""
     candles, invalid = {}, False
@@ -306,6 +370,32 @@ def _full_candle(o, candle):
     return o
 
 
+def validate_outcome(o, now_ms, track_hours):
+    """Normalize tracking inputs or close an invalid or legacy outcome."""
+    entry, risk, stop = (_number(o.get(k)) for k in ('entry', 'risk', 'stop'))
+    if (entry is None or risk is None or stop is None or entry <= 0 or risk <= 0
+            or stop <= entry or not math.isclose(risk, stop - entry, rel_tol=1e-9)):
+        _quality(o, 'invalid')
+        _finish(o, None, now_ms, 'INVALIDA')
+        return None
+    if o.get('outcome_version') not in (2, 3):
+        _quality(o, 'legacy_unverified')
+        _finish(o, None, now_ms, 'LEGACY_NO_VERIFICABLE')
+        return None
+    raw_targets = o.get('targets', [])
+    targets = [_number(x) for x in raw_targets] if isinstance(raw_targets, (list, tuple)) else []
+    opened = _integer(o.get('opened'))
+    hours, costs = _number(o.get('track_hours', track_hours)), _number(o.get('cost_pct'))
+    if (len(targets) != 3 or not all(x is not None and x > 0 for x in targets)
+            or any(a <= b for a, b in zip([entry] + targets, targets))
+            or opened is None or hours is None or hours <= 0 or costs is None or costs < 0):
+        _quality(o, 'invalid')
+        _finish(o, None, now_ms, 'INVALIDA')
+        return None
+    o.update(entry=entry, risk=risk, stop=stop, opened=opened, targets=targets, cost_pct=costs)
+    return hours
+
+
 def advance(o, klines, now_ms, track_hours=24, *, initial_coverage=None,
             coverage_asof_ms=None, finalize_missing=False):
     """Avanza con cobertura contigua y un corte temporal único.
@@ -329,25 +419,10 @@ def advance(o, klines, now_ms, track_hours=24, *, initial_coverage=None,
     if now_ms is None or asof is None:
         raise ValueError('El corte temporal debe ser un entero en ms')
     now_ms = min(now_ms, asof)
-    entry, risk, stop = (_number(o.get(k)) for k in ('entry', 'risk', 'stop'))
-    if (entry is None or risk is None or stop is None or entry <= 0 or risk <= 0
-            or stop <= entry or not math.isclose(risk, stop - entry, rel_tol=1e-9)):
-        _quality(o, 'invalid')
-        return _finish(o, None, now_ms, 'INVALIDA')
-    if o.get('outcome_version') not in (2, 3):
-        _quality(o, 'legacy_unverified')
-        return _finish(o, None, now_ms, 'LEGACY_NO_VERIFICABLE')
-    raw_targets = o.get('targets', [])
-    targets = [_number(x) for x in raw_targets] if isinstance(raw_targets, (list, tuple)) else []
-    opened = _integer(o.get('opened'))
     had_frozen_horizon = 'track_hours' in o
-    hours, costs = _number(o.get('track_hours', track_hours)), _number(o.get('cost_pct'))
-    if (len(targets) != 3 or not all(x is not None and x > 0 for x in targets)
-            or any(a <= b for a, b in zip([entry] + targets, targets))
-            or opened is None or hours is None or hours <= 0 or costs is None or costs < 0):
-        _quality(o, 'invalid')
-        return _finish(o, None, now_ms, 'INVALIDA')
-    o.update(entry=entry, risk=risk, stop=stop, opened=opened, targets=targets, cost_pct=costs)
+    hours = validate_outcome(o, now_ms, track_hours)
+    if hours is None:
+        return o
     _initialize_coverage(o)
     initialize_recovery(o, hours, DEFAULT_RECOVERY_GRACE_HOURS)
     deadline = o['market_deadline_ms']

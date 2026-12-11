@@ -44,7 +44,7 @@ Copie `.env.example` como `.env` y descomente los valores necesarios. Admite com
 | `SCAN_SECONDS` | 60 | Espera entre barridos; se suma el tiempo de adquisición. |
 | `HOT_COUNT` / `REBOUND_COUNT` / `ROTATE_COUNT` | 15 / 5 / 10 | Hasta 30 candidatos: líderes diarios, rebote desde mínimo y rotación. |
 | `TRACK_MAX` | 10 | Peticiones REST adicionales de seguimiento por ciclo. |
-| `TRACK_TRADE_PAGES` | 20 | Tope de páginas para cubrir la entrada parcial de cada seguimiento. |
+| `TRACK_TRADE_PAGE_CEILING` | 500 | Techo total de páginas (20-2000) para la entrada parcial; al alcanzarlo, el episodio cierra como no verificable. |
 | `TRACK_HOURS` / `RETENTION_DAYS` | 24 / 30 | Horizonte del modelo y retención. |
 | `RECOVERY_GRACE_HOURS` | 6 | Horas adicionales (1–72) para recuperar datos del horizonte. Se congela al abrir cada seguimiento. |
 | `WEIGHT_LIMIT` / `DATA_LIMIT_5M` | 1200 / 700 | Umbral de peso por minuto y contador propio de datos por 300 s. |
@@ -59,7 +59,7 @@ Los objetivos brutos son 1R, 2R y 3R, ajustados al tick; R es la distancia entre
 
 Por defecto, `FEE_PCT=0.05` y `SLIPPAGE_PCT=0.02` son supuestos **por lado**. El coste total supuesto es `2 × (0.05 + 0.02) = 0.14%`; no incluye funding ni consulta la tarifa de su cuenta. `RR_TARGET=2` y `MIN_NET_RR=1.0` exigen aproximadamente riesgo ≥ dos veces ese coste: es un piso de 1:1 neto, no un parámetro optimizado.
 
-El tracker recupera la primera fracción de vela con `aggTrades` paginados. Cada página pesa 20; Binance limita ese historial a 48 h. Una vela de 1 minuto tampoco aísla una entrada realizada a mitad de ese minuto. [Documentación oficial](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Compressed-Aggregate-Trades-List).
+El tracker recupera la primera fracción de vela con `aggTrades` paginados, hasta dos peticiones por episodio y pase, y guarda un cursor y una huella SHA-256 encadenada sin conservar operaciones crudas. Una página llena exige otra consulta para probar el final. `TRACK_TRADE_PAGES` está obsoleta: se ignora y produce un aviso. Binance limita ese historial a 48 h. Una vela de 1 minuto tampoco aísla una entrada realizada a mitad de ese minuto. [Documentación oficial](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Compressed-Aggregate-Trades-List).
 
 - Una descarga retrasada queda **pendiente** y puede completarse posteriormente; no se inventa una pérdida ni se excluye definitivamente por un simple retraso.
 - Solo se abre un seguimiento simultáneo por símbolo. Los solapamientos heredados se conservan y se excluyen de las métricas elegibles.
