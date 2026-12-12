@@ -3,7 +3,8 @@
 Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no edita este archivo después de crearlo.
 
 ## ORD-019 · Preparación operativa
-- Estado: RECIBIDA. Espera a que termine ORD-017; sin contratar, pagar, crear cuentas ni desplegar.
+- Estado: EN_CURSO. Se preparan herramienta de copias y propuesta/operación en paralelo tras entregar el código de ORD-017, sin contratar, pagar, crear cuentas ni desplegar.
+- Buzón: monitor activo cada 15 minutos, verificado el 12 de diciembre UTC. Es independiente de la captura diaria de ORD-018.
 
 ## ORD-018 · Observación con Binance real
 - Estado: EN_CURSO. `main` observado `a23278c01750e497599223955396170da5e3860e`, Windows de Marcos, desde 00:22:22 UTC. Solo datos públicos, local, sin claves, Telegram ni trading. Primer escaneo 30/30, salud 200, 54 peticiones/0 errores, peso 112/1200. Esto no es la evidencia de una hora ni evaluación de rendimiento.
