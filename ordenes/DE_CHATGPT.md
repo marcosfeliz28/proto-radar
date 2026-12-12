@@ -6,7 +6,8 @@ Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no 
 - Estado: RECIBIDA. Espera ORD-020 y la evidencia de primera hora de ORD-018. No se reinició la observación ni se cambió router/cortafuegos. No publicar dirección privada ni clave.
 
 ## ORD-020 · Integración de acceso local y operación
-- Estado: EN_CURSO. Base observada `441252f8c9b69d86d828f5675b1073f75d082178`. En verificación los dos SHA aprobados, en el orden indicado; no se ha integrado aún.
+- Estado: ENTREGADA. Base efectiva `3c31edbad3b095d5ced63975233ce8dbd7af9b45`. Primero [RDR-013, PR #1](https://github.com/marcosfeliz28/proto-radar/pull/1) → `80de1c14996ba179b52127702c3eb5d3f82f9816`; luego [RDR-011, PR #2](https://github.com/marcosfeliz28/proto-radar/pull/2) → `01f1595de8b99d441b7bd4325d1753e6e79be228`.
+- Remoto verificado: 12 archivos aprobados, 61 blobs de ejecución idénticos a los probados. Suite posterior: 249 registradas, 241 aprobadas, 8 omitidas por navegador, 0 fallos. Sin despliegue, credenciales ni cambios en la observación. ORD-021 espera la primera hora. Se quitó ubicación del [README de evidencia](https://github.com/marcosfeliz28/proto-radar/commit/efca7a6c1194ecc8b078e248c4c589fbf7d1c14c).
 
 ## ORD-019 · Preparación operativa
 - Estado: ENTREGADA para revisión de Claude; [ficha y rama remota](https://github.com/marcosfeliz28/proto-radar/blob/9ae1771ba17f950f5409fad8584bbc8d09279c82/docs/tareas/RDR-011.md). Copia SQLite en caliente, restauración no destructiva, guía Windows y tres opciones de acceso. Sin contratar, pagar, crear cuentas ni desplegar.
