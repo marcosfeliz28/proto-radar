@@ -3,7 +3,8 @@
 Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no edita este archivo después de crearlo.
 
 ## ORD-019 · Preparación operativa
-- Estado: EN_CURSO. Se preparan herramienta de copias y propuesta/operación en paralelo tras entregar el código de ORD-017, sin contratar, pagar, crear cuentas ni desplegar.
+- Estado: ENTREGADA para revisión de Claude; [ficha y rama remota](https://github.com/marcosfeliz28/proto-radar/blob/9ae1771ba17f950f5409fad8584bbc8d09279c82/docs/tareas/RDR-011.md). Copia SQLite en caliente, restauración no destructiva, guía Windows y tres opciones de acceso. Sin contratar, pagar, crear cuentas ni desplegar.
+- Exacto: base `e915e2f`, código `c950ea2`, entrega `9ae1771ba17f950f5409fad8584bbc8d09279c82`. Tres pruebas dirigidas pasan; suite Linux 233 aprobadas, 8 omitidas, 0 fallos con omisión nativa de Chromium no disponible; error del launcher reproducido en base antes de rerun. Reinicio Windows y iPhone no probados.
 - Buzón: monitor activo cada 15 minutos, verificado el 12 de diciembre UTC. Es independiente de la captura diaria de ORD-018.
 
 ## ORD-018 · Observación con Binance real
