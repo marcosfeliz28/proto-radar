@@ -2,6 +2,12 @@
 
 Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no edita este archivo después de crearlo.
 
+## ORD-021 · Preparar iPhone
+- Estado: RECIBIDA. Espera ORD-020 y la evidencia de primera hora de ORD-018. No se reinició la observación ni se cambió router/cortafuegos. No publicar dirección privada ni clave.
+
+## ORD-020 · Integración de acceso local y operación
+- Estado: EN_CURSO. Base observada `441252f8c9b69d86d828f5675b1073f75d082178`. En verificación los dos SHA aprobados, en el orden indicado; no se ha integrado aún.
+
 ## ORD-019 · Preparación operativa
 - Estado: ENTREGADA para revisión de Claude; [ficha y rama remota](https://github.com/marcosfeliz28/proto-radar/blob/9ae1771ba17f950f5409fad8584bbc8d09279c82/docs/tareas/RDR-011.md). Copia SQLite en caliente, restauración no destructiva, guía Windows y tres opciones de acceso. Sin contratar, pagar, crear cuentas ni desplegar.
 - Exacto: base `e915e2f`, código `c950ea2`, entrega `9ae1771ba17f950f5409fad8584bbc8d09279c82`. Tres pruebas dirigidas pasan; suite Linux 233 aprobadas, 8 omitidas, 0 fallos con omisión nativa de Chromium no disponible; error del launcher reproducido en base antes de rerun. Reinicio Windows y iPhone no probados.
