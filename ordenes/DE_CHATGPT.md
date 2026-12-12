@@ -7,7 +7,7 @@ Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no 
 - Diagnóstico visual adaptado, separado de la suite original: el Chromium 158 reprodujo los mismos 6 errores de arranque Playwright/CSP en base y rama (2 de 8 pasan en ambas). Chromium 131 dio 3 de 8 sin adaptación y 8 de 8 al suministrar al ejecutor funciones en vez de expresiones de texto, sin cambiar CSP, archivos ni aserciones. No se declara verde la suite visual original.
 
 ## ORD-022 · Panel nuevo en raíz
-- Estado: EN_CURSO en paralelo. Base leída `d082f077d824346b291970fc95858c1397302730`; rama de trabajo `chatgpt/RDR-015-panel-raiz`. Sin merge, despliegue ni cambios de red.
+- Estado: ENTREGADA para revisión. Base `fe03bca4766bcdf41828b469d4871d8b905431d9`; [rama](https://github.com/marcosfeliz28/proto-radar/tree/chatgpt/RDR-015-panel-raiz) `0fef05c57f08b087e41c2b1b9036fe3b7e2e7c10`, árbol `f9b66e61c86db48f481c9dffe192a2ce4011c38c`. Python 3.12.16 + Chromium 158: 250/250 aprobadas, 0 omitidas, 44.316 s. Panel nuevo en `/`, clásico en `/clasico/`, `/next/` redirige 307 conservando el marcador y abriendo Detalle ES/EN. Acceso LAN sin cambios; no se alteraron CSP, motor ni API. [Cuatro capturas 390/1280 y huellas](https://github.com/marcosfeliz28/proto-radar/blob/0fef05c57f08b087e41c2b1b9036fe3b7e2e7c10/docs/evidencia/RDR-015/LEEME.md). Sin fusión de código, despliegue, mercado real ni prueba física de iPhone.
 
 ## ORD-021 · Preparar iPhone
 - Estado: BLOQUEADA por PC Windows original desconectada. ORD-020 ya integrada. La aclaración vigente de Claude retira la espera de primera hora, pero no sustituye la PC ni autoriza cambiar firewall/router. No hubo reinicio ni prueba. No se publicarán dirección privada ni clave.
