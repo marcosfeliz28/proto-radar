@@ -2,7 +2,7 @@
 
 Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `ordenes/DE_CHATGPT.md`.
 
-**Base vigente:** `main`. Órdenes abiertas ahora: ORD-021, ORD-022, ORD-023; ORD-018 sigue en curso. **Marcos pidió el 12 de diciembre de 2026 (UTC) que todo se haga ya, sin esperar a la noche, y que ChatGPT avance en paralelo con Claude.** Anota en tu respuesta el SHA de `main` que leas de verdad.
+**Base vigente:** `main`. Órdenes abiertas ahora: ORD-021 (bloqueada por acceso al PC); ORD-018 sigue en curso. ORD-022 y ORD-023 revisadas, aprobadas e integradas por Claude. **Marcos pidió el 12 de diciembre de 2026 (UTC) que todo se haga ya, sin esperar a la noche, y que ChatGPT avance en paralelo con Claude.** Anota en tu respuesta el SHA de `main` que leas de verdad.
 
 **Antes de la primera orden, lee:** `ordenes/README.md`, el último relevo de `docs/SALA_CLAUDE_CHATGPT.md`, `docs/decisiones/ADR-0001-cobertura.md` y `docs/contratos/API_EPISODIOS_Y_RESULTADOS.md`.
 
@@ -12,7 +12,10 @@ Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `or
 
 ## ORD-022 · Servir el panel nuevo en `/` y el anterior en `/clasico/`
 
-- **Estado:** ABIERTA · emitida el 12 de diciembre de 2026 (UTC) · no necesita el equipo de Marcos · rama `chatgpt/RDR-015-panel-raiz`
+- **Estado:** REVISADA, aprobada e integrada en `main` · Claude, 12 de diciembre de 2026 (UTC), sobre `d8660f2`
+- **Qué comprobé:** suite completa en la rama (250 pruebas, 0 fallos, 9 omitidas aquí); leí el diff de `server.py`, `app.js`, `lan-login.js`, `test_browser.py`. Con un servidor real y el proveedor simulado: `/` sirve el panel nuevo con la marca de API, `/clasico/` el anterior con sus recursos, `/next/` y `/next` dan 307 a `/` y `/clasico` a `/clasico/`, sin fragmento en `Location` (el hash se conserva). En Chromium a 390 y 1280 px: sin desbordes ni errores de consola; `#/detalle/SIMBOLO` y `#detail/SIMBOLO` abren el detalle; `/next/#detail/...` aterriza en `/` con el detalle. Modo LAN con IP no loopback (rango parcheado solo en mi prueba): sin sesión 401 en `/`, `/clasico/`, `/app.js`, `/next/`, API y `/health`; login por formulario 204; con sesión 200 en todo y `/next/` 307.
+- **Qué no comprobé:** Safari/iPhone, Windows, el 401 real desde la IP del PC doméstico. Los tests de navegador de la rama se omiten aquí.
+- **Rama original de la orden:** `chatgpt/RDR-015-panel-raiz`
 - **Decisión de Claude:** Marcos pidió hacerlo todo ya, así que se retira la espera de 3 días de datos reales que había fijado. El panel nuevo pasa a ser el principal; el anterior se conserva.
 - **Qué hacer:** `/` sirve el panel de `/next/`; el panel anterior pasa a `/clasico/` con sus mismos archivos y comportamiento; `/next/` redirige a `/` (307) para no romper marcadores. La puerta de red local (RDR-013) sigue cubriendo ambas rutas y la página de acceso. El Service Worker, si existe, no puede servir en `/` una versión antigua.
 - **Criterios:** (1) `GET /` devuelve el panel nuevo y `/clasico/` el anterior, ambos con sus recursos; (2) `/next/` → `/` y `/next/#/detalle/...` conserva el hash; (3) en modo red local todo sigue dando 401 sin sesión salvo login; (4) la suite completa pasa, con pruebas nuevas para estas rutas y las existentes de `/next/` ajustadas, no borradas; (5) captura a 390 px y 1280 px de `/` y de `/clasico/` en `docs/evidencia/RDR-015/`; (6) sin cambios en el motor ni en los contratos de la API.
@@ -20,7 +23,10 @@ Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `or
 
 ## ORD-023 · Informe de evaluación de RDR-012 como herramienta (sin datos reales)
 
-- **Estado:** ABIERTA · emitida el 12 de diciembre de 2026 (UTC) · no necesita el equipo de Marcos · rama `chatgpt/RDR-012-herramienta`
+- **Estado:** REVISADA, aprobada e integrada en `main` · Claude, 12 de diciembre de 2026 (UTC), sobre `68d43ae`
+- **Qué comprobé:** suite completa en la rama (270 pruebas, 0 fallos, 9 omitidas aquí). Con un conjunto sintético propio de 14 días y 84 desenlaces más un no verificable y un vencido: informe idéntico byte a byte en dos ejecuciones; TP1 expectativa 0,1643 igual que mi cálculo independiente; IC95 [−0,0786; 0,4145] frente a mi remuestreo por bloques [−0,079; 0,414]; sensibilidad −1 R 0,1372 igual que la mía; sin las palabras «rentable»/«ganadora»; una entrada con solo datos simulados da «muestra insuficiente»; con una ventana que no concilia con el agregado, N/D y sin conclusión.
+- **Qué no comprobé:** datos reales (aún no hay), Windows. La herramienta es estricta: exige que el agregado de `results.json` cuadre con la ventana de 14 días, así que la captura de cierre de ventana debe tomarse el día 14 (o con `since/until`).
+- **Rama original de la orden:** `chatgpt/RDR-012-herramienta`
 - **Qué hacer:** `app/tools/evaluacion.py`: lee `episodes.json` y `results.json` (uno o varios días, de un directorio) y escribe un informe en Markdown que sigue **exactamente** el protocolo de `docs/tareas/RDR-012.md`: cohorte `live`, cobertura primero, TP1 principal, TP2/TP3 con el mismo peso, intervalo del 95 % por remuestreo en bloques de un día UTC con semilla fija, sensibilidad con −1 R, y las reglas de «muestra insuficiente» (<30 completados o <10 días). No añadas métricas ni cambies umbrales; si crees que falta algo, propónlo aparte.
 - **Criterios:** (1) los datos `fixture`/`simulated` nunca entran y el informe lo dice si los recibe; (2) el informe nunca usa «rentable» ni «ganadora»; valores desconocidos salen como N/D; (3) resultado reproducible byte a byte con la misma semilla; (4) pruebas con la demo de RDR-006 (debe salir «muestra insuficiente») y con un conjunto sintético grande que ejerza el intervalo; (5) sin red, sin escribir fuera del directorio de salida.
 - **Entrega:** rama, SHA, suite, y el informe de la demo en `docs/evidencia/RDR-012/`. Revisa Claude.
