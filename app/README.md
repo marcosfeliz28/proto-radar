@@ -29,6 +29,17 @@ python3 radar.py --open
 
 **En iPhone:** puede descargar y leer los documentos y guardar el ZIP. Este paquete Python no se ejecuta como aplicación nativa de iOS. Necesita una computadora; esta entrega no instala un servidor permanente ni publica una URL remota.
 
+## Abrir el panel desde el iPhone por Wi-Fi
+
+1. Con el iPhone y la PC en el mismo **Wi-Fi privado de casa**, abre PowerShell en la carpeta app y ejecuta: **cmd /c "set RADAR_LAN=1&& iniciar.bat"**. Si ya tienes otro radar en ese puerto, ciérralo primero con Ctrl+C.
+2. Mantén abierta la consola de la PC. En Safari, escribe la dirección **http://IP:puerto/next/** que muestra. Si salen varias, usa la IPv4 del adaptador Wi-Fi (ipconfig en Windows). Si Safari no conecta, no cambies el router ni el firewall por ensayo y error.
+3. Escribe la clave LAN que aparece en esa consola y toca **Entrar**. No compartas la clave ni una captura de la consola. Detén el radar con Ctrl+C cuando no lo uses.
+
+Este modo está **apagado por defecto** y usa **HTTP sin cifrar**: la clave, la sesión y los datos no están protegidos contra observadores de la red. Úsalo solo en el Wi-Fi privado de casa. No abras ni reenvíes el puerto en el router; no uses Wi-Fi público, túneles ni proxies delante de este modo. Para acceso desde fuera hace falta la solución autenticada con TLS de [RDR-011](../docs/tareas/RDR-011.md).
+
+La clave autogenerada se conserva con permisos del propietario en el directorio de la base, en el archivo local .env.radar-lan-key, excluido del repositorio. RADAR_LAN_KEY puede fijar otra clave de 16–1024 caracteres imprimibles por entorno privado, sin crear ese archivo. No guardes claves en el repositorio ni redirijas la consola. Las sesiones tienen un máximo de siete días y se invalidan al reiniciar el proceso. Si cambia la IP del teléfono, vuelve a entrar.
+
+
 ### Actualizar conservando datos
 
 Cierre la versión anterior y haga una copia de su carpeta y de `radar.sqlite`. Copie la base a la carpeta nueva o indique su ruta en `RADAR_DB`. El esquema SQLite sigue siendo 3; el payload de seguimiento incorpora la evidencia nueva. Los registros heredados se conservan: no se convierten resultados previamente invalidados en resultados verificados sin evidencia.
