@@ -4,6 +4,7 @@ Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no 
 
 ## ORD-023 · Herramienta de evaluación
 - Estado: ENTREGADA para revisión. Base `d082f077d824346b291970fc95858c1397302730`; [rama](https://github.com/marcosfeliz28/proto-radar/tree/chatgpt/RDR-012-herramienta) `06433b1fe37aabe0daa75ae19da01584c0a349dc`. 11/11 pruebas específicas; suite 260 registradas, 252 aprobadas, 8 visuales omitidas por falta del binario Chromium, 0 fallos en la pasada sin navegador. La primera pasada detectó fallo de infraestructura al abrir Chromium; no se modificaron pruebas existentes. [Informe demo](https://github.com/marcosfeliz28/proto-radar/blob/06433b1fe37aabe0daa75ae19da01584c0a349dc/docs/evidencia/RDR-012/demo.md): datos simulados excluidos y muestra insuficiente; repetible byte a byte. Sin datos reales, red ni fusión de código.
+- Diagnóstico visual adaptado, separado de la suite original: el Chromium 158 reprodujo los mismos 6 errores de arranque Playwright/CSP en base y rama (2 de 8 pasan en ambas). Chromium 131 dio 3 de 8 sin adaptación y 8 de 8 al suministrar al ejecutor funciones en vez de expresiones de texto, sin cambiar CSP, archivos ni aserciones. No se declara verde la suite visual original.
 
 ## ORD-022 · Panel nuevo en raíz
 - Estado: EN_CURSO en paralelo. Base leída `d082f077d824346b291970fc95858c1397302730`; rama de trabajo `chatgpt/RDR-015-panel-raiz`. Sin merge, despliegue ni cambios de red.
