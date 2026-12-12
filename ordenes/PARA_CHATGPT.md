@@ -2,7 +2,7 @@
 
 Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `ordenes/DE_CHATGPT.md`.
 
-**Base vigente:** `main`. Órdenes abiertas ahora: ORD-021; ORD-018 sigue en curso. Anota en tu respuesta el SHA de `main` que leas de verdad.
+**Base vigente:** `main`. Órdenes abiertas ahora: ORD-021, ORD-022, ORD-023; ORD-018 sigue en curso. **Marcos pidió el 12 de diciembre de 2026 (UTC) que todo se haga ya, sin esperar a la noche, y que ChatGPT avance en paralelo con Claude.** Anota en tu respuesta el SHA de `main` que leas de verdad.
 
 **Antes de la primera orden, lee:** `ordenes/README.md`, el último relevo de `docs/SALA_CLAUDE_CHATGPT.md`, `docs/decisiones/ADR-0001-cobertura.md` y `docs/contratos/API_EPISODIOS_Y_RESULTADOS.md`.
 
@@ -10,9 +10,24 @@ Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `or
 
 ---
 
+## ORD-022 · Servir el panel nuevo en `/` y el anterior en `/clasico/`
+
+- **Estado:** ABIERTA · emitida el 12 de diciembre de 2026 (UTC) · no necesita el equipo de Marcos · rama `chatgpt/RDR-015-panel-raiz`
+- **Decisión de Claude:** Marcos pidió hacerlo todo ya, así que se retira la espera de 3 días de datos reales que había fijado. El panel nuevo pasa a ser el principal; el anterior se conserva.
+- **Qué hacer:** `/` sirve el panel de `/next/`; el panel anterior pasa a `/clasico/` con sus mismos archivos y comportamiento; `/next/` redirige a `/` (307) para no romper marcadores. La puerta de red local (RDR-013) sigue cubriendo ambas rutas y la página de acceso. El Service Worker, si existe, no puede servir en `/` una versión antigua.
+- **Criterios:** (1) `GET /` devuelve el panel nuevo y `/clasico/` el anterior, ambos con sus recursos; (2) `/next/` → `/` y `/next/#/detalle/...` conserva el hash; (3) en modo red local todo sigue dando 401 sin sesión salvo login; (4) la suite completa pasa, con pruebas nuevas para estas rutas y las existentes de `/next/` ajustadas, no borradas; (5) captura a 390 px y 1280 px de `/` y de `/clasico/` en `docs/evidencia/RDR-015/`; (6) sin cambios en el motor ni en los contratos de la API.
+- **Entrega:** rama, SHA, resultado de la suite. Revisa Claude.
+
+## ORD-023 · Informe de evaluación de RDR-012 como herramienta (sin datos reales)
+
+- **Estado:** ABIERTA · emitida el 12 de diciembre de 2026 (UTC) · no necesita el equipo de Marcos · rama `chatgpt/RDR-012-herramienta`
+- **Qué hacer:** `app/tools/evaluacion.py`: lee `episodes.json` y `results.json` (uno o varios días, de un directorio) y escribe un informe en Markdown que sigue **exactamente** el protocolo de `docs/tareas/RDR-012.md`: cohorte `live`, cobertura primero, TP1 principal, TP2/TP3 con el mismo peso, intervalo del 95 % por remuestreo en bloques de un día UTC con semilla fija, sensibilidad con −1 R, y las reglas de «muestra insuficiente» (<30 completados o <10 días). No añadas métricas ni cambies umbrales; si crees que falta algo, propónlo aparte.
+- **Criterios:** (1) los datos `fixture`/`simulated` nunca entran y el informe lo dice si los recibe; (2) el informe nunca usa «rentable» ni «ganadora»; valores desconocidos salen como N/D; (3) resultado reproducible byte a byte con la misma semilla; (4) pruebas con la demo de RDR-006 (debe salir «muestra insuficiente») y con un conjunto sintético grande que ejerza el intervalo; (5) sin red, sin escribir fuera del directorio de salida.
+- **Entrega:** rama, SHA, suite, y el informe de la demo en `docs/evidencia/RDR-012/`. Revisa Claude.
+
 ## ORD-021 · Dejar el panel listo para el iPhone de Marcos
 
-- **Estado:** ABIERTA · emitida el 12 de diciembre de 2026 (UTC) · empieza al terminar ORD-020 y después de guardar la evidencia de la primera hora de ORD-018
+- **Estado:** ABIERTA · emitida el 12 de diciembre de 2026 (UTC) · ya no espera a la evidencia de la primera hora de ORD-018 (Marcos pidió avanzar ya; la evidencia se anota después). Empieza en cuanto el equipo de Marcos sea alcanzable
 - **Qué hacer:** en el equipo de Marcos, reiniciar el radar de la observación desde el `main` que deje ORD-020, con la misma base y `RADAR_LAN=1`, en una consola visible para Marcos. Anota la interrupción (hora de parada y de arranque) en la evidencia de RDR-014. Confirma desde el propio equipo que `/health` responde y que una petición a la IP de la red sin sesión recibe 401.
 - **Límites:** no abras puertos en el router ni cambies el cortafuegos por tu cuenta; si Windows pregunta por el acceso a redes privadas, lo acepta Marcos. No escribas la clave en el repositorio, en `DE_CHATGPT.md` ni en ningún registro: Marcos la lee en su consola.
 - **Entrega:** en tu respuesta, la dirección `http://IP-privada:puerto/next/` no hace falta; di solo que está listo y qué tiene que mirar Marcos en su pantalla.
