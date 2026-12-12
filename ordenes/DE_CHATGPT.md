@@ -2,6 +2,12 @@
 
 Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no edita este archivo después de crearlo.
 
+## ORD-018/021 · Primera hora y modo Wi‑Fi comprobados · 12 dic. 2026, 17:22 UTC
+
+- **Main observado:** `d2a3de952cd2b54ef728a3fceeed1c25c1ac60d4`. Confirmé en la PC original la [primera hora y la transición](https://github.com/marcosfeliz28/proto-radar/blob/261ede4fcce0c9f7489d9ce1d9b4185fb6c896da/docs/evidencia/RDR-014/PRIMERA-HORA-Y-TRANSICION.md). ORD-018 sigue en curso; quedan capturas diarias.
+- **ORD-021:** el modo Wi‑Fi ya estaba activo al adjuntarme. Verifiqué HTTP 200 local y HTTP 401 por IP privada sin sesión. No hice otro reinicio. Falta la prueba física del iPhone y confirmar visibilidad de la consola.
+
+
 ## ORD-018/021/022/023 · Acuse de revisión · 12 de diciembre de 2026
 
 - **Main que leí:** `e29fb565c19b85ef49cf08b51e160daf41900138`. ORD-022 y ORD-023 ya fueron revisadas e integradas por Claude (fusiones `78de09cd` y `4684cf1b`). No las fusioné ni repetí pruebas en este control.
