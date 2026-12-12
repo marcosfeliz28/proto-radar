@@ -86,8 +86,14 @@ function element(tag, className, value) {
   if (value !== undefined) text(node, value);
   return node;
 }
+function routeParts(hash = location.hash) {
+  const path = (hash || '#radar').slice(1);
+  // Keep Spanish bookmarks unchanged while accepting the historic detail syntax.
+  return path.startsWith('/detalle/') ? ['detail', path.slice('/detalle/'.length)] : path.split('/');
+}
+function isDetailRoute() { return routeParts()[0] === 'detail'; }
 function setRoute(hash) {
-  const requestedRoute = (hash || '#radar').replace(/^#/, '').split('/')[0];
+  const [requestedRoute] = routeParts(hash);
   const route = ['radar', 'detail', 'tracking', 'results'].includes(requestedRoute) ? requestedRoute : 'radar';
   if (route !== requestedRoute) history.replaceState(null, '', '#radar');
   document.querySelectorAll('.view').forEach((view) => { view.hidden = view.id !== `view-${route}`; });
@@ -103,7 +109,7 @@ function setRoute(hash) {
   window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 function detailSymbol() {
-  try { return decodeURIComponent(location.hash.split('/')[1] || ''); }
+  try { return decodeURIComponent(routeParts()[1] || ''); }
   catch { return ''; }
 }
 function marketNow() {
@@ -383,7 +389,7 @@ async function loadFixtureRadar(file) {
     state = { data_mode: 'fixture', status: 'Sin conexión', rows: [], api_error: 'No se pudieron leer los fixtures locales.' };
   }
   renderRadar();
-  if (location.hash.startsWith('#detail')) renderDetail(detailSymbol());
+  if (isDetailRoute()) renderDetail(detailSymbol());
 }
 
 async function api(path) {
@@ -427,7 +433,7 @@ async function loadMoreEpisodes() {
   }
 }
 function currentDetailSymbol() {
-  if (!location.hash.startsWith('#detail')) return '';
+  if (!isDetailRoute()) return '';
   return detailSymbol() || radarRows()[0]?.symbol || '';
 }
 async function refreshLive() {
@@ -465,7 +471,7 @@ function finishRefresh() {
   renderRadar();
   renderEpisodes();
   renderResults();
-  if (location.hash.startsWith('#detail')) renderDetail(detailSymbol());
+  if (isDetailRoute()) renderDetail(detailSymbol());
   window.scrollTo({ top: scroll, behavior: 'instant' });
   if (refreshQueued) {
     refreshQueued = false;
@@ -476,7 +482,7 @@ function toast(message) { const node = $('toast'); text(node, message); node.hid
 function wire() {
   window.addEventListener('hashchange', () => {
     setRoute(location.hash);
-    if (radarApi && location.hash.startsWith('#detail')) void refreshLive();
+    if (radarApi && isDetailRoute()) void refreshLive();
   });
   document.querySelectorAll('[data-route]').forEach((link) => link.addEventListener('click', () => { if (location.hash === link.getAttribute('href')) setRoute(location.hash); }));
   document.querySelectorAll('[data-back]').forEach((button) => button.addEventListener('click', () => { location.hash = routeBeforeDetail; }));
@@ -495,7 +501,7 @@ function wire() {
     catch { toast('No se pudieron leer los resultados de ejemplo.'); }
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && location.hash.startsWith('#detail')) location.hash = routeBeforeDetail;
+    if (event.key === 'Escape' && isDetailRoute()) location.hash = routeBeforeDetail;
   });
 }
 async function start() {

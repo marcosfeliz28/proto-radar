@@ -21,7 +21,9 @@ form.addEventListener('submit', async (event) => {
         });
         if (reply.status === 204) {
             key.value = '';
-            window.location.replace('/next/');
+            const classic = window.location.pathname === '/clasico/'
+                || window.location.pathname === '/clasico';
+            window.location.replace((classic ? '/clasico/' : '/') + window.location.hash);
             return;
         }
         status.textContent = reply.status === 401 ? 'Clave incorrecta.'

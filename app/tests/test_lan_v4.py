@@ -94,7 +94,7 @@ class TestLan(unittest.TestCase):
             with self.assertRaises(ConfigError):
                 Config.from_env({'HOST': host, 'RADAR_LAN': '0'})
         with self.listen(enabled=False) as (req, _, _, _):
-            self.assertEqual(req('GET', '/next/')[0], 200)
+            self.assertEqual(req('GET', '/next/')[0], 307)
             self.assertEqual(req('GET', LAN_LOGIN)[0], 404)
             self.assertEqual(req('POST', LAN_LOGIN)[0], 405)
             self.assertEqual(req('GET', '/health')[0], 200)
@@ -109,7 +109,7 @@ class TestLan(unittest.TestCase):
         self.assertNotIn(KEY, repr(Config.from_env({'RADAR_LAN': '1', 'RADAR_LAN_KEY': KEY})))
         with self.listen() as (req, _, _, port):
             self.assertEqual(req('GET', '/health')[0], 200)
-            self.assertEqual(req('GET', '/next/', headers={'Host': f'localhost:{port}'})[0], 200)
+            self.assertEqual(req('GET', '/next/', headers={'Host': f'localhost:{port}'})[0], 307)
 
     def test_private_only_and_correct_interface_host_and_port(self):
         for peer, dest in (('10.0.0.2', PRIVATE), ('172.16.0.2', PRIVATE), ('192.168.0.2', PRIVATE),
@@ -127,7 +127,8 @@ class TestLan(unittest.TestCase):
 
     def test_every_route_is_protected_except_login_page_and_its_script(self):
         with self.listen(peer=OTHER, destination=PRIVATE) as (req, _, _, _):
-            for path in ('/', '/next/', '/app.js', '/style.css', '/favicon.svg', '/next/app.js', '/next/style.css',
+            for path in ('/', '/next/', '/clasico/', '/clasico', '/clasico/app.js', '/clasico/style.css',
+                          '/app.js', '/style.css', '/favicon.svg', '/next/app.js', '/next/style.css',
                          '/health', '/api/state', '/api/history.csv', '/api/episodes', '/api/results', '/absent'):
                 code, _, body = req('GET', path)
                 self.assertEqual(code, 401)
@@ -152,7 +153,9 @@ class TestLan(unittest.TestCase):
             self.assertIn('HttpOnly; SameSite=Strict', cookie)
             self.assertLessEqual(int(re.search(r'Max-Age=(\d+)', cookie)[1]), 30*86400)
             with_cookie = {'Cookie': cookie.split(';')[0]}
-            self.assertEqual(req('GET', '/next/', headers=with_cookie)[0], 200)
+            self.assertEqual(req('GET', '/next/', headers=with_cookie)[0], 307)
+            for path in ('/', '/clasico/', '/clasico/app.js', '/clasico/style.css'):
+                self.assertEqual(req('GET', path, headers=with_cookie)[0], 200)
             self.assertEqual(req('GET', '/health', headers=with_cookie)[0], 200)
             clock.now += LAN_TTL
             self.assertEqual(req('GET', '/health', headers=with_cookie)[0], 401)

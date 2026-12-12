@@ -39,7 +39,8 @@ def chromium_available():
 class BrowserTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from playwright.sync_api import sync_playwright
+        from playwright.sync_api import expect, sync_playwright
+        cls.expect = staticmethod(expect)
         cls.tmp = tempfile.TemporaryDirectory()
         cls.store = Store(str(Path(cls.tmp.name) / 'browser.sqlite'))
         cls.store.init()
@@ -80,8 +81,8 @@ class BrowserTests(unittest.TestCase):
         self.errors = []
         self.page.on('pageerror', lambda error: self.errors.append(str(error)))
         self.page.on('console', lambda msg: self.errors.append(msg.text) if msg.type == 'error' else None)
-        self.page.goto(self.base)
-        self.page.wait_for_function("document.querySelectorAll('#rows article h2').length === 4")
+        self.page.goto(self.base + '/clasico/')
+        self.expect(self.page.locator('#rows article h2')).to_have_count(4)
 
     def tearDown(self):
         self.context.close()
@@ -90,10 +91,10 @@ class BrowserTests(unittest.TestCase):
     def test_desktop_filters_risk_policy_and_mobile_layout(self):
         self.assertIn('DEMOSTRACIÓN', self.page.locator('#banner').inner_text())
         self.page.locator('#q').fill('  PUMP  ')
-        self.page.wait_for_function("document.querySelectorAll('#rows article h2').length === 1")
+        self.expect(self.page.locator('#rows article h2')).to_have_count(1)
         self.page.locator('#risk').fill('20')
         self.page.locator('#lev').fill('5')
-        self.page.wait_for_function("document.querySelector('.calc') !== null")
+        self.page.locator('.calc').first.wait_for(state='attached')
         self.assertIn('20.00 USD', self.page.locator('.calc').inner_text())
         self.assertIn('Liquidación no calculada', self.page.locator('.calc').inner_text())
         self.assertIn('Filtro de beneficio/riesgo: TP2', self.page.locator('#rows').inner_text())
@@ -111,27 +112,27 @@ class BrowserTests(unittest.TestCase):
         row.update(symbol=attack, reasons=[attack], status=attack, blocks=[attack])
         self.scanner._publish(rows=[row], status=attack)
         self.page.reload()
-        self.page.wait_for_function("document.querySelector('#rows').textContent.includes('<img')")
+        self.expect(self.page.locator('#rows')).to_contain_text('<img', use_inner_text=False)
         self.assertEqual(self.page.locator('#rows img').count(), 0)
         self.assertIsNone(self.page.evaluate('window.__xss'))
         self.assertIn(attack, self.page.locator('#health').inner_text())
 
     def test_history_stays_static_while_live_kpi_updates(self):
         self.page.locator('[data-view=history]').click()
-        self.page.wait_for_function("document.querySelectorAll('#rows article h2').length === 4")
+        self.expect(self.page.locator('#rows article h2')).to_have_count(4)
         self.page.evaluate("document.querySelector('#rows article').dataset.reviewSentinel='kept'")
         self.scanner._publish(rows=[], scanned=6)
         self.page.evaluate('poll()')
-        self.page.wait_for_function("document.querySelector('#health').textContent.includes('Resultados 0')")
+        self.expect(self.page.locator('#health')).to_contain_text('Resultados 0')
         self.assertEqual(self.page.locator('#rows article').first.get_attribute('data-review-sentinel'), 'kept')
         self.assertEqual(self.page.locator('#rows article h2').count(), 4)
         self.page.locator('[data-view=tracking]').click()
-        self.page.wait_for_function("document.querySelector('#stats').textContent.includes('Datos completos')")
+        self.expect(self.page.locator('#stats')).to_contain_text('Datos completos')
 
     def test_partial_scan_keeps_rows_but_disables_copy(self):
         self.scanner._publish(status='Parcial (pausa API)', partial=True)
         self.page.evaluate('poll()')
-        self.page.wait_for_function("document.querySelector('#health').textContent.includes('Parcial (pausa API)')")
+        self.expect(self.page.locator('#health')).to_contain_text('Parcial (pausa API)')
         self.assertEqual(self.page.locator('#rows article h2').count(), 4)
         buttons = self.page.locator('.copy-setup')
         self.assertGreater(buttons.count(), 0)
@@ -142,7 +143,7 @@ class BrowserTests(unittest.TestCase):
     def test_unrelated_symbol_error_preserves_healthy_copy_and_notifications(self):
         self.scanner._publish(status='Parcial', partial=True, errors=1, last_error='OTROUSDT: error simulado')
         self.page.evaluate('poll()')
-        self.page.wait_for_function("document.querySelector('#health').textContent.includes('Parcial')")
+        self.expect(self.page.locator('#health')).to_contain_text('Parcial')
         buttons = self.page.locator('.copy-setup')
         self.assertGreater(buttons.count(), 0)
         self.assertTrue(any(buttons.nth(i).is_enabled() for i in range(buttons.count())))
@@ -150,7 +151,7 @@ class BrowserTests(unittest.TestCase):
 
     def test_browser_clock_drift_does_not_disable_fresh_rows(self):
         self.page.evaluate('window.originalDateNow=Date.now; Date.now=()=>window.originalDateNow()-3600000; poll()')
-        self.page.wait_for_function("document.querySelectorAll('.copy-setup:not(:disabled)').length > 0")
+        self.page.locator('.copy-setup:not(:disabled)').first.wait_for(state='attached')
         self.assertFalse(self.page.locator('body').evaluate("n => n.classList.contains('stale')"))
 
     def test_unverified_tracking_excursions_are_not_displayed_as_zero(self):
