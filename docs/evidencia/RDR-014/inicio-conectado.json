@@ -1,0 +1,181 @@
+{
+  "observed_utc": "2026-12-11T20:22:43.188426-04:00",
+  "elapsed_seconds": 20.797,
+  "responses": {
+    "health": {
+      "http": 200,
+      "body": {
+        "ok": true,
+        "status": "Conectado",
+        "age_seconds": 3.5,
+        "version": "3.2.0",
+        "db": true,
+        "used_weight_1m": 112,
+        "pause_until": 0.0,
+        "api_requests": 54,
+        "api_errors": 0,
+        "uptime_seconds": 21,
+        "data_requests_5m": 10,
+        "data_limit_5m": 700,
+        "data_window_seconds": 300,
+        "data_remaining_5m": 690,
+        "data_reset_at": 1797035245.5792017,
+        "data_quota_persisted": true,
+        "data_quota_scope": "local_client_combined_endpoints",
+        "transport_mode": "http11_keepalive",
+        "transport_connect_attempts": 1,
+        "transport_connections": 1,
+        "transport_reused_requests": 53,
+        "transport_reconnects": 0,
+        "transport_proxy": false,
+        "tracking_requests": 0,
+        "tracking_deferred": 0,
+        "tracking_request_budget": 10,
+        "clock_offset_ms": 318,
+        "api_paused": false
+      }
+    },
+    "state": {
+      "http": 200,
+      "body": {
+        "status": "Conectado",
+        "updated": 1797034959.7054539,
+        "universe": 522,
+        "scanned": 30,
+        "errors": 0,
+        "version": 2,
+        "app_version": "3.2.0",
+        "interval": 60,
+        "next_scan": 1797035019.7084188,
+        "selected": 30,
+        "attempted": 30,
+        "partial": false,
+        "api_paused": false,
+        "data_mode": "live",
+        "last_error": "",
+        "btc": 0.875,
+        "scan_ms": 17154,
+        "tracking": 0,
+        "cost_pct": 0.14,
+        "telegram": false,
+        "started": 1797034942.5468602,
+        "config_warnings": [],
+        "tracking_requests": 0,
+        "tracking_deferred": 0,
+        "tracking_request_budget": 10,
+        "used_weight_1m": 112,
+        "pause_until": 0.0,
+        "weight_estimated": false,
+        "pause_reason": "",
+        "api_requests": 54,
+        "api_errors": 0,
+        "api_latency_ms": 258,
+        "clock_offset_ms": 318,
+        "data_requests_5m": 10,
+        "data_limit_5m": 700,
+        "data_window_seconds": 300,
+        "data_remaining_5m": 690,
+        "data_reset_at": 1797035245.5792017,
+        "data_quota_persisted": true,
+        "data_quota_scope": "local_client_combined_endpoints",
+        "transport_mode": "http11_keepalive",
+        "transport_connect_attempts": 1,
+        "transport_connections": 1,
+        "transport_reconnects": 0,
+        "transport_reused_requests": 53,
+        "transport_proxy": false
+      }
+    },
+    "episodes": {
+      "http": 200,
+      "body": {
+        "schema": 1,
+        "generated_ms": 1797034963501,
+        "data_mode": "live",
+        "total": 0
+      }
+    },
+    "results": {
+      "http": 200,
+      "body": {
+        "schema": 1,
+        "generated_ms": 1797034963503,
+        "data_mode": "live",
+        "cohort": {
+          "basis": "episodes_by_opened",
+          "since_ms": null,
+          "until_ms": null,
+          "oldest_opened_ms": null,
+          "newest_opened_ms": null,
+          "retention_days": 30,
+          "mixed_config": false,
+          "config_groups": []
+        },
+        "signals_confirmed": 0,
+        "coverage": {
+          "episodes": 0,
+          "en_curso": 0,
+          "recuperando": 0,
+          "vencido_pendiente": 0,
+          "completado": 0,
+          "no_verificable": 0,
+          "excluido_solape": 0,
+          "no_verificable_by_cause": {
+            "recovery_deadline": 0,
+            "initial_source_limit": 0,
+            "initial_page_ceiling": 0,
+            "invalid": 0,
+            "legacy_unverified": 0,
+            "gap": 0
+          },
+          "reconciled": true
+        },
+        "filter": {
+          "rr_target": 2,
+          "min_net_rr": 1.0
+        },
+        "primary_policy": "tp1",
+        "policies": {
+          "tp1": {
+            "sample": 0,
+            "target": 0,
+            "stop": 0,
+            "expired": 0,
+            "target_rate": null,
+            "expectancy_r": null,
+            "profit_factor": null,
+            "ambiguous": 0
+          },
+          "tp2": {
+            "sample": 0,
+            "target": 0,
+            "stop": 0,
+            "expired": 0,
+            "target_rate": null,
+            "expectancy_r": null,
+            "profit_factor": null,
+            "ambiguous": 0
+          },
+          "tp3": {
+            "sample": 0,
+            "target": 0,
+            "stop": 0,
+            "expired": 0,
+            "target_rate": null,
+            "expectancy_r": null,
+            "profit_factor": null,
+            "ambiguous": 0
+          }
+        },
+        "excursions": {
+          "sample": 0,
+          "avg_mfe_r": null,
+          "avg_mae_r": null
+        },
+        "notes": [
+          "Resultados modelados, sin ejecución real."
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "observed_utc": "2026-12-11T20:22:23.098504-04:00",
+  "elapsed_seconds": 0.703,
+  "responses": {
+    "health": {
+      "http": 503,
+      "body": {
+        "ok": false,
+        "status": "Iniciando",
+        "age_seconds": null,
+        "version": "3.2.0",
+        "db": true,
+        "used_weight_1m": null,
+        "pause_until": null,
+        "api_requests": null,
+        "api_errors": null,
+        "uptime_seconds": 1,
+        "api_paused": false
+      }
+    },
+    "state": {
+      "http": 200,
+      "body": {
+        "status": "Iniciando",
+        "updated": null,
+        "universe": 0,
+        "scanned": 0,
+        "errors": 0,
+        "version": 0,
+        "app_version": "3.2.0",
+        "interval": 60,
+        "next_scan": null,
+        "selected": 0,
+        "attempted": 0,
+        "partial": false,
+        "api_paused": false,
+        "data_mode": "live",
+        "last_error": "",
+        "btc": null,
+        "scan_ms": null,
+        "tracking": 0,
+        "cost_pct": 0.14,
+        "telegram": false,
+        "started": 1797034942.5468602,
+        "config_warnings": []
+      }
+    },
+    "episodes": {
+      "http": 200,
+      "body": {
+        "schema": 1,
+        "generated_ms": 1797034943410,
+        "data_mode": "live",
+        "total": 0
+      }
+    },
+    "results": {
+      "http": 200,
+      "body": {
+        "schema": 1,
+        "generated_ms": 1797034943413,
+        "data_mode": "live",
+        "cohort": {
+          "basis": "episodes_by_opened",
+          "since_ms": null,
+          "until_ms": null,
+          "oldest_opened_ms": null,
+          "newest_opened_ms": null,
+          "retention_days": 30,
+          "mixed_config": false,
+          "config_groups": []
+        },
+        "signals_confirmed": 0,
+        "coverage": {
+          "episodes": 0,
+          "en_curso": 0,
+          "recuperando": 0,
+          "vencido_pendiente": 0,
+          "completado": 0,
+          "no_verificable": 0,
+          "excluido_solape": 0,
+          "no_verificable_by_cause": {
+            "recovery_deadline": 0,
+            "initial_source_limit": 0,
+            "initial_page_ceiling": 0,
+            "invalid": 0,
+            "legacy_unverified": 0,
+            "gap": 0
+          },
+          "reconciled": true
+        },
+        "filter": {
+          "rr_target": 2,
+          "min_net_rr": 1.0
+        },
+        "primary_policy": "tp1",
+        "policies": {
+          "tp1": {
+            "sample": 0,
+            "target": 0,
+            "stop": 0,
+            "expired": 0,
+            "target_rate": null,
+            "expectancy_r": null,
+            "profit_factor": null,
+            "ambiguous": 0
+          },
+          "tp2": {
+            "sample": 0,
+            "target": 0,
+            "stop": 0,
+            "expired": 0,
+            "target_rate": null,
+            "expectancy_r": null,
+            "profit_factor": null,
+            "ambiguous": 0
+          },
+          "tp3": {
+            "sample": 0,
+            "target": 0,
+            "stop": 0,
+            "expired": 0,
+            "target_rate": null,
+            "expectancy_r": null,
+            "profit_factor": null,
+            "ambiguous": 0
+          }
+        },
+        "excursions": {
+          "sample": 0,
+          "avg_mfe_r": null,
+          "avg_mae_r": null
+        },
+        "notes": [
+          "Resultados modelados, sin ejecución real."
+        ]
+      }
+    }
+  }
+}
