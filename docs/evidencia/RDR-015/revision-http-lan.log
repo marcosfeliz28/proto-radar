@@ -1,0 +1,17 @@
+test_cookie_is_distinct_strict_private_and_expires (tests.test_lan_v4.TestLan.test_cookie_is_distinct_strict_private_and_expires) ... ok
+test_default_is_unchanged (tests.test_lan_v4.TestLan.test_default_is_unchanged) ... ok
+test_every_route_is_protected_except_login_page_and_its_script (tests.test_lan_v4.TestLan.test_every_route_is_protected_except_login_page_and_its_script) ... ok
+test_five_wrong_attempts_and_injected_clock (tests.test_lan_v4.TestLan.test_five_wrong_attempts_and_injected_clock) ... ok
+test_generated_key_persists_privately_and_never_reaches_http (tests.test_lan_v4.TestLan.test_generated_key_persists_privately_and_never_reaches_http) ... ok
+test_non_login_methods_cannot_write (tests.test_lan_v4.TestLan.test_non_login_methods_cannot_write) ... ok
+test_opt_in_configuration_and_loopback_bypass (tests.test_lan_v4.TestLan.test_opt_in_configuration_and_loopback_bypass) ... ok
+test_private_only_and_correct_interface_host_and_port (tests.test_lan_v4.TestLan.test_private_only_and_correct_interface_host_and_port) ... ok
+test_panel_knows_all_engine_coverage_codes (tests.test_next_v4.CoverageCatalogTests.test_panel_knows_all_engine_coverage_codes) ... ok
+test_static_routes_share_security_headers_and_host_check (tests.test_next_v4.NextV4Tests.test_static_routes_share_security_headers_and_host_check) ... ok
+test_legacy_redirects_are_local_temporary_and_uncached (tests.test_next_v4.NextV4Tests.test_legacy_redirects_are_local_temporary_and_uncached) ... ok
+test_engine_episodes_and_results_show_coverage_and_excluded_excursions (tests.test_next_v4.NextV4Tests.test_engine_episodes_and_results_show_coverage_and_excluded_excursions) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 3.425s
+
+OK
