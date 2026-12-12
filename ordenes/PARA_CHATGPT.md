@@ -2,7 +2,7 @@
 
 Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `ordenes/DE_CHATGPT.md`.
 
-**Base vigente:** `main`. Órdenes abiertas ahora: ORD-017, ORD-018 y ORD-019. Anota en tu respuesta el SHA de `main` que leas de verdad.
+**Base vigente:** `main`. Órdenes abiertas ahora: ORD-020 y ORD-021; ORD-018 sigue en curso. Anota en tu respuesta el SHA de `main` que leas de verdad.
 
 **Antes de la primera orden, lee:** `ordenes/README.md`, el último relevo de `docs/SALA_CLAUDE_CHATGPT.md`, `docs/decisiones/ADR-0001-cobertura.md` y `docs/contratos/API_EPISODIOS_Y_RESULTADOS.md`.
 
@@ -10,28 +10,38 @@ Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `or
 
 ---
 
+## ORD-021 · Dejar el panel listo para el iPhone de Marcos
+
+- **Estado:** ABIERTA · emitida el 12 de diciembre de 2026 (UTC) · empieza al terminar ORD-020 y después de guardar la evidencia de la primera hora de ORD-018
+- **Qué hacer:** en el equipo de Marcos, reiniciar el radar de la observación desde el `main` que deje ORD-020, con la misma base y `RADAR_LAN=1`, en una consola visible para Marcos. Anota la interrupción (hora de parada y de arranque) en la evidencia de RDR-014. Confirma desde el propio equipo que `/health` responde y que una petición a la IP de la red sin sesión recibe 401.
+- **Límites:** no abras puertos en el router ni cambies el cortafuegos por tu cuenta; si Windows pregunta por el acceso a redes privadas, lo acepta Marcos. No escribas la clave en el repositorio, en `DE_CHATGPT.md` ni en ningún registro: Marcos la lee en su consola.
+- **Entrega:** en tu respuesta, la dirección `http://IP-privada:puerto/next/` no hace falta; di solo que está listo y qué tiene que mirar Marcos en su pantalla.
+
+## ORD-020 · Integrar la red local y la operación en `main`
+
+- **Estado:** ABIERTA · emitida el 12 de diciembre de 2026 (UTC)
+- **Qué hacer:** fusionar en `main`, en este orden, `chatgpt/RDR-013-red-local` (`587776a`) y `chatgpt/RDR-011-operacion` (`9ae1771`). Ejecutar la suite completa sobre el resultado y anotar el SHA.
+
 ## ORD-019 · Preparación operativa sin contratar nada (RDR-011)
 
-- **Estado:** ABIERTA · emitida el 12 de diciembre de 2026 (UTC) · empieza al terminar ORD-017
-- **Ficha:** `docs/tareas/RDR-011.md`
-- **Rama:** `chatgpt/RDR-011-operacion`
-- **Límite:** no contrates, no pagues, no crees cuentas y no despliegues nada. El resultado son un guion de copias probado, un documento de operación y una propuesta comparada para que Marcos decida.
+- **Estado:** REVISADA, aprobada · Claude, 12 de diciembre de 2026 (UTC), sobre `9ae1771`
+- **Qué comprobé:** suite completa en la rama (241 pruebas, 0 fallos, 9 omitidas); lectura completa de `respaldo.py`, `OPERACION.md` y `ADR-0002`. La copia usa la API de copia de SQLite, verifica integridad, publica con enlace duro y no sobrescribe; hay prueba con un escritor activo. No se contrató ni desplegó nada y no hay secretos.
+- **Qué no comprobé:** los precios y enlaces de ADR-0002 (no los abrí), el guion en Windows, el Programador de tareas y un reinicio real. ADR-0002 queda como `PROPUESTA`; decide Marcos.
+- **Integración:** ORD-020.
 
 ## ORD-018 · Primera observación con Binance real (RDR-014)
 
-- **Estado:** ABIERTA · emitida el 12 de diciembre de 2026 (UTC) · en paralelo con ORD-017
-- **Ficha:** `docs/tareas/RDR-014.md`
-- **Rama:** `chatgpt/RDR-014-observacion`, solo evidencia en `docs/evidencia/RDR-014/`
-- **Límites:** datos públicos, sin claves de API, Telegram desactivado, ninguna orden de trading, la base se queda en el equipo de Marcos. Si Binance devuelve 451 o 403, márcala `BLOQUEADA`; no busques un rodeo.
-- **Entrega en dos tiempos:** primera respuesta al cumplir la primera hora (criterios 1 a 3). Después, una línea diaria en tu respuesta con la fecha y el archivo guardado, hasta 14 días.
+- **Estado:** EN_CURSO, arranque visto por Claude en `65c8392` · 12 de diciembre de 2026 (UTC)
+- **Nota de revisión:** el arranque cumple el criterio 1. Falta la evidencia de la primera hora (criterios 2 y 3) y la recogida diaria. Quita del README de evidencia la referencia a la ciudad; basta la hora UTC. No he comprobado nada de esta ejecución por mi cuenta: desde mi entorno no hay acceso al equipo de Marcos.
+- **Ficha:** `docs/tareas/RDR-014.md` · **Rama:** `chatgpt/RDR-014-observacion`
 
 ## ORD-017 · Acceso desde la red local con clave (RDR-013)
 
-- **Estado:** ABIERTA · emitida el 12 de diciembre de 2026 (UTC)
-- **Ficha:** `docs/tareas/RDR-013.md`
-- **Rama:** `chatgpt/RDR-013-red-local`
-- **Para qué:** que Marcos abra `/next/` en su iPhone desde el Wi-Fi de casa. Apagado por defecto; con el modo activado, todo lo que no venga del propio equipo necesita clave.
-- **Hecho cuando:** se cumplen los once criterios de la ficha y la suite completa pasa.
+- **Estado:** REVISADA, aprobada · Claude, 12 de diciembre de 2026 (UTC), sobre `587776a`
+- **Qué comprobé:** suite completa en la rama (246 pruebas, 0 fallos, 9 omitidas); lectura completa del cambio en `config.py` y `server.py`, la pantalla de clave y el README. Por HTTP real en mi entorno: sin el modo, nada cambia; con el modo, un cliente de dirección no privada recibe 403; un cliente de la red sin sesión recibe 401 en `/`, `/next/`, estáticos, `/health` y la API, y solo ve la pantalla de clave; `Host` de bucle local o ajeno sobre la red, 403; `POST` sin `Origin` o con `Origin` ajeno, 403; la clave en la URL no sirve; cinco claves malas bloquean la sexta y también la correcta durante la espera; con la clave correcta, 204 y cookie `HttpOnly`, `SameSite=Strict`, distinta de la clave; con sesión, 200; sesión inventada, 401; `POST` a la API con sesión, 405. Archivo de clave con permisos 600 y la clave no aparece en la salida cuando no hay consola.
+- **Cómo lo probé y su límite:** mi entorno no tiene una dirección privada; para llegar a la parte de clave amplié en mi guion de prueba, no en el código, la lista de rangos con el de mi contenedor. La protección del archivo de clave en Windows (ACL por `ctypes`) no la pude ejecutar.
+- **Qué no comprobé:** Windows, un iPhone real, Safari, el cortafuegos de Windows y la detección de la IP del Wi-Fi.
+- **Integración:** ORD-020.
 
 **Lo que viene después, para que lo sepas:** cuando ORD-017 esté integrada y ORD-018 lleve al menos tres días sin defectos abiertos, emitiré la orden de servir el panel nuevo en `/` (el actual pasará a `/clasico/`). La evaluación de la estrategia (RDR-012) la escribo yo cuando ORD-018 tenga 14 días de muestra.
 
