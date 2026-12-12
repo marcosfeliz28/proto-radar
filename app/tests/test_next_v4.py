@@ -8,6 +8,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import tempfile
 import threading
 import unittest
@@ -162,6 +163,16 @@ class NextV4Tests(unittest.TestCase):
         with sync_playwright() as play:
             if not executable and not Path(play.chromium.executable_path).is_file():
                 self.skipTest('Navegador omitido: falta Chromium')
+            # Un launcher instalado puede apuntar a un binario ausente. Igual
+            # que test_browser.py, se comprueba el entorno antes de abrir la app.
+            selected = executable or play.chromium.executable_path
+            try:
+                probe = subprocess.run([selected, '--version'], capture_output=True, text=True, timeout=10)
+            except (OSError, subprocess.TimeoutExpired) as error:
+                self.skipTest(f'Navegador omitido: Chromium no ejecutable: {error}')
+            if probe.returncode != 0:
+                self.skipTest(f'Navegador omitido: Chromium --version termina en {probe.returncode}: '
+                              + (probe.stderr or probe.stdout).strip()[:500])
             try:
                 browser = play.chromium.launch(executable_path=executable, headless=True)
             except Error as error:

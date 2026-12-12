@@ -6,6 +6,7 @@ Cohorte: live; límites UTC N/D.
 Snapshot de fin de ventana disponible: no.
 Exclusión: fixture y simulated no se incluyen en la cohorte.
 Entradas descartadas por modo: simulated: 1.
+Una configuración con campos desconocidos tampoco permite una conclusión direccional; las cifras conocidas se conservan.
 
 ## Configuración: N/D
 
@@ -34,6 +35,7 @@ TP1 es la política principal fijada antes de observar, no una selección por re
 
 Días UTC con episodios: 0. Símbolos distintos: 0.
 IC del 95 %: remuestreo de días UTC; semilla 12012, 10000 réplicas.
+Un IC es N/D si faltan desenlaces, la entrada no reconcilia o algún remuestreo carece de denominador. Las réplicas sin denominador no se descartan silenciosamente.
 
 | Política | IC del 95 % de la expectativa neta (R) |
 |---|---|

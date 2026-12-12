@@ -20,6 +20,8 @@ CATEGORIES = ("en_curso", "recuperando", "vencido_pendiente", "completado",
               "no_verificable", "excluido_solape")
 POLICIES = ("tp1", "tp2", "tp3")
 CONFIG = ("strategy_version", "rr_target", "cost_pct", "track_hours")
+CAUSES = ("recovery_deadline", "initial_source_limit", "initial_page_ceiling",
+          "invalid", "legacy_unverified", "gap")
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 ND = "N/D"
 
@@ -43,6 +45,41 @@ def load(path):
 def config(row):
     return tuple(row.get(key) if isinstance(row.get(key), str) or number(row.get(key))
                  else None for key in CONFIG)
+
+
+def reconciles_snapshot(rows, result):
+    """Contrasta el subconjunto del agregado, incluidos sus grupos congelados."""
+    coverage, basis = result.get("coverage"), result.get("cohort")
+    if (not isinstance(coverage, dict) or coverage.get("reconciled") is not True
+            or not isinstance(basis, dict) or basis.get("basis") != "episodes_by_opened"):
+        return False
+    since, until = basis.get("since_ms"), basis.get("until_ms")
+    if any(value is not None and not int_ms(value) for value in (since, until)):
+        return False
+    if since is not None and until is not None and since > until:
+        return False
+    selected = [row for row in rows if (since is None or row["opened_ms"] >= since)
+                and (until is None or row["opened_ms"] <= until)]
+    counts = Counter(row["category"] for row in selected)
+    if (type(coverage.get("episodes")) is not int or coverage["episodes"] != len(selected)
+            or any(type(coverage.get(key)) is not int or coverage[key] != counts[key]
+                   for key in CATEGORIES)):
+        return False
+    actual = Counter(config(row) for row in selected)
+    groups = basis.get("config_groups")
+    if (not isinstance(groups, list) or type(basis.get("mixed_config")) is not bool
+            or basis["mixed_config"] != (len(actual) > 1)):
+        return False
+    declared = {}
+    for group in groups:
+        if (not isinstance(group, dict) or not all(key in group for key in CONFIG)
+                or type(group.get("episodes")) is not int or group["episodes"] < 1):
+            return False
+        key = config(group)
+        if key in declared:
+            return False
+        declared[key] = group["episodes"]
+    return declared == dict(actual)
 
 
 def collect(directory):
@@ -86,6 +123,7 @@ def collect(directory):
         if not isinstance(coverage, dict) or coverage.get("reconciled") is not True:
             consistent = False
         ids = set()
+        accepted = []
         for row in rows:
             if (not isinstance(row, dict) or not isinstance(row.get("id"), str)
                     or not row["id"] or not int_ms(row.get("opened_ms"))
@@ -101,6 +139,7 @@ def collect(directory):
             if key in ids:
                 consistent = False
             ids.add(key)
+            accepted.append(row)
             prev = episodes.get(key)
             if prev:
                 if (prev[1]["opened_ms"] != row["opened_ms"]
@@ -111,16 +150,7 @@ def collect(directory):
                     consistent = False
             if not prev or stamp > prev[0]:
                 episodes[key] = stamp, row
-        basis = rdoc.get("cohort")
-        if isinstance(coverage, dict) and isinstance(basis, dict):
-            since, until = basis.get("since_ms"), basis.get("until_ms")
-            if since is None and until is None and len(ids) == edoc.get("total"):
-                counts = Counter(row["category"] for row in rows
-                                 if isinstance(row, dict) and row.get("category") in CATEGORIES)
-                if coverage.get("episodes") != len(ids) or any(
-                        coverage.get(k) != counts[k] for k in CATEGORIES):
-                    consistent = False
-        else:
+        if len(ids) != edoc.get("total") or not reconciles_snapshot(accepted, rdoc):
             consistent = False
     return [episodes[key][1] for key in sorted(episodes)], discarded, latest, consistent
 
@@ -144,8 +174,11 @@ def interval(blocks):
     for _ in range(REPLICATES):
         drawn = rng.choices(sums, k=n_days)
         count = sum(count for count, _ in drawn)
-        if count:
-            output.append(math.fsum(total for _, total in drawn) / count)
+        # Una réplica vacía no tiene expectativa definida. Eliminarla
+        # condicionaría el intervalo a haber elegido días con desenlace.
+        if not count:
+            return None
+        output.append(math.fsum(total for _, total in drawn) / count)
     return percentiles(output)
 
 
@@ -166,7 +199,7 @@ def policy(rows, key):
                 or not int_ms(details.get("closed_ms")) or details["closed_ms"] < row["opened_ms"]):
             continue
         result = details.get("result")
-        if result not in ("TP1", "TP2", "TP3", "STOP", "EXPIRADA"):
+        if result not in (key.upper(), "STOP", "EXPIRADA"):
             continue
         value = details["net_r"]
         outcomes["target" if result.startswith("TP") else result] += 1
@@ -199,6 +232,16 @@ def safe_label(value):
 
 def utc(ms):
     return (EPOCH + timedelta(milliseconds=ms)).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def terminal_cause(row):
+    cause = row.get("terminal_cause")
+    if isinstance(cause, str) and cause in CAUSES:
+        return cause
+    result = row.get("result")
+    if not isinstance(result, str):
+        return ND
+    return {"INVALIDA": "invalid", "LEGACY_NO_VERIFICABLE": "legacy_unverified"}.get(result, ND)
 
 
 def downtime(path, start, end):
@@ -263,6 +306,8 @@ def build(directory, start=None):
     if not consistent:
         out.append("Advertencia: algún snapshot está incompleto, en conflicto o no reconcilia; "
                    "no se emite conclusión direccional.")
+    out.append("Una configuración con campos desconocidos tampoco permite una conclusión direccional; "
+               "las cifras conocidas se conservan.")
     stops = directory / "paradas.json"
     if stops.exists() and not stops.resolve().is_relative_to(directory):
         raise ValueError("Registro de paradas fuera del directorio de entrada.")
@@ -274,7 +319,7 @@ def build(directory, start=None):
             if key is not None else ND))
         categories = Counter(r["category"] for r in group)
         reconciled = consistent and sum(categories.values()) == len(group)
-        causes = Counter(r.get("terminal_cause") or r.get("result") or ND for r in group
+        causes = Counter(terminal_cause(r) for r in group
                          if r["category"] == "no_verificable")
         days = len({r["opened_ms"] // DAY for r in group})
         distinct = {r["symbol"] for r in group if isinstance(r.get("symbol"), str) and r["symbol"]}
@@ -295,13 +340,14 @@ def build(directory, start=None):
         for name in POLICIES:
             stats = policy(group, name)
             counts, values, factor, blocks, sens, sens_values = stats
-            ready = not insufficient and reconciled and bool(values)
-            bounds = interval(blocks) if ready else None
-            sens_ci = interval(sens) if ready else None
+            # El tamaño mínimo limita la conclusión, no las cifras observadas.
+            ready = reconciled
+            bounds = interval(blocks) if ready and values else None
+            sens_ci = interval(sens) if ready and sens_values else None
             computed[name] = (len(values), bounds, sens_ci, mean(sens_values) if ready and sens_values else None)
             n = len(values)
             out.append(f"| {name.upper()} | {n} | {counts['target']} | {counts['STOP']} | {counts['EXPIRADA']} | "
-                       f"{formatted(mean(values) if ready else None)} | "
+                       f"{formatted(mean(values) if ready and values else None)} | "
                        f"{formatted(factor if ready else None)} |")
         gaps = [f"{name.upper()}: {categories['completado'] - computed[name][0]}"
                 for name in POLICIES if categories["completado"] != computed[name][0]]
@@ -309,6 +355,8 @@ def build(directory, start=None):
             out += ["", "Completados sin desenlace válido y net_r finito en la política: " + ", ".join(gaps) + "."]
         out += ["", "### 5. Incertidumbre", "", f"Días UTC con episodios: {days}. Símbolos distintos: {symbols}.",
                 f"IC del 95 %: remuestreo de días UTC; semilla {SEED}, {REPLICATES} réplicas.",
+                "Un IC es N/D si faltan desenlaces, la entrada no reconcilia o algún remuestreo carece de denominador. "
+                "Las réplicas sin denominador no se descartan silenciosamente.",
                 "", "| Política | IC del 95 % de la expectativa neta (R) |", "|---|---|"]
         out += [f"| {name.upper()} | {formatted_interval(computed[name][1])} |" for name in POLICIES]
         out += ["", "### 6. Sensibilidad", "",
@@ -320,7 +368,8 @@ def build(directory, start=None):
         conclusion = ND
         if insufficient:
             conclusion = "muestra insuficiente"
-        elif complete and reconciled and n == categories["completado"] and ci is not None:
+        elif (complete and reconciled and key is not None and all(v is not None for v in key)
+              and n == categories["completado"] and ci is not None):
             if ci[1] < 0:
                 conclusion = "la observación va en contra de la estrategia con esta configuración"
             elif ci[0] <= 0 <= ci[1]:

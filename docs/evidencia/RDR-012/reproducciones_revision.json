@@ -1,0 +1,273 @@
+{
+  "data_origin": "synthetic_test_only",
+  "base_commit": "06433b1fe37aabe0daa75ae19da01584c0a349dc",
+  "tested_evaluacion_sha256": "53871b8b732e9b18a276ad511362fbd5c22b5b2943a1bb1d8a8193fd2b17d94d",
+  "cases": {
+    "configuraciones_contradictorias": {
+      "before": {
+        "consistent": true,
+        "groups": 1,
+        "coverage": [
+          "Total: 112. Reconciled: sí."
+        ],
+        "tp1_rows": [
+          "| TP1 | 112 | 112 | 0 | 0 | 0.5 | N/D |",
+          "| TP1 | [0.5, 0.5] |",
+          "| TP1 | 0.5 | [0.5, 0.5] |"
+        ],
+        "causes": [
+          "Por causa: N/D."
+        ],
+        "conclusions": [
+          "Conclusión: merece seguir observándose."
+        ]
+      },
+      "after": {
+        "consistent": false,
+        "groups": 1,
+        "coverage": [
+          "Total: 112. Reconciled: no."
+        ],
+        "tp1_rows": [
+          "| TP1 | 112 | 112 | 0 | 0 | N/D | N/D |",
+          "| TP1 | N/D |",
+          "| TP1 | N/D | N/D |"
+        ],
+        "causes": [
+          "Por causa: N/D."
+        ],
+        "conclusions": [
+          "Conclusión: N/D."
+        ]
+      }
+    },
+    "cobertura_filtrada_contradictoria": {
+      "before": {
+        "consistent": true,
+        "groups": 1,
+        "coverage": [
+          "Total: 112. Reconciled: sí."
+        ],
+        "tp1_rows": [
+          "| TP1 | 112 | 112 | 0 | 0 | 0.5 | N/D |",
+          "| TP1 | [0.5, 0.5] |",
+          "| TP1 | 0.5 | [0.5, 0.5] |"
+        ],
+        "causes": [
+          "Por causa: N/D."
+        ],
+        "conclusions": [
+          "Conclusión: merece seguir observándose."
+        ]
+      },
+      "after": {
+        "consistent": false,
+        "groups": 1,
+        "coverage": [
+          "Total: 112. Reconciled: no."
+        ],
+        "tp1_rows": [
+          "| TP1 | 112 | 112 | 0 | 0 | N/D | N/D |",
+          "| TP1 | N/D |",
+          "| TP1 | N/D | N/D |"
+        ],
+        "causes": [
+          "Por causa: N/D."
+        ],
+        "conclusions": [
+          "Conclusión: N/D."
+        ]
+      }
+    },
+    "muestra_insuficiente_con_metricas_conocidas": {
+      "before": {
+        "consistent": true,
+        "groups": 1,
+        "coverage": [
+          "Total: 29. Reconciled: sí."
+        ],
+        "tp1_rows": [
+          "| TP1 | 29 | 0 | 29 | 0 | N/D | N/D |",
+          "| TP1 | N/D |",
+          "| TP1 | N/D | N/D |"
+        ],
+        "causes": [
+          "Por causa: N/D."
+        ],
+        "conclusions": [
+          "Conclusión: muestra insuficiente."
+        ]
+      },
+      "after": {
+        "consistent": true,
+        "groups": 1,
+        "coverage": [
+          "Total: 29. Reconciled: sí."
+        ],
+        "tp1_rows": [
+          "| TP1 | 29 | 0 | 29 | 0 | -0.4 | 0 |",
+          "| TP1 | [-0.4, -0.4] |",
+          "| TP1 | -0.4 | [-0.4, -0.4] |"
+        ],
+        "causes": [
+          "Por causa: N/D."
+        ],
+        "conclusions": [
+          "Conclusión: muestra insuficiente."
+        ]
+      }
+    },
+    "objetivo_de_otra_politica": {
+      "before": {
+        "consistent": true,
+        "groups": 1,
+        "coverage": [
+          "Total: 112. Reconciled: sí."
+        ],
+        "tp1_rows": [
+          "| TP1 | 112 | 112 | 0 | 0 | 0.5 | N/D |",
+          "| TP1 | [0.5, 0.5] |",
+          "| TP1 | 0.5 | [0.5, 0.5] |"
+        ],
+        "causes": [
+          "Por causa: N/D."
+        ],
+        "conclusions": [
+          "Conclusión: merece seguir observándose."
+        ]
+      },
+      "after": {
+        "consistent": true,
+        "groups": 1,
+        "coverage": [
+          "Total: 112. Reconciled: sí."
+        ],
+        "tp1_rows": [
+          "| TP1 | 111 | 111 | 0 | 0 | 0.5 | N/D |",
+          "| TP1 | [0.5, 0.5] |",
+          "| TP1 | 0.5 | [0.5, 0.5] |"
+        ],
+        "causes": [
+          "Por causa: N/D."
+        ],
+        "conclusions": [
+          "Conclusión: N/D."
+        ]
+      }
+    },
+    "replicas_sin_denominador": {
+      "before": {
+        "consistent": true,
+        "groups": 1,
+        "coverage": [
+          "Total: 109. Reconciled: sí."
+        ],
+        "tp1_rows": [
+          "| TP1 | 100 | 100 | 0 | 0 | 0.5 | N/D |",
+          "| TP1 | [0.5, 0.5] |",
+          "| TP1 | 0.5 | [0.5, 0.5] |"
+        ],
+        "causes": [
+          "Por causa: N/D."
+        ],
+        "conclusions": [
+          "Conclusión: merece seguir observándose."
+        ]
+      },
+      "after": {
+        "consistent": true,
+        "groups": 1,
+        "coverage": [
+          "Total: 109. Reconciled: sí."
+        ],
+        "tp1_rows": [
+          "| TP1 | 100 | 100 | 0 | 0 | 0.5 | N/D |",
+          "| TP1 | N/D |",
+          "| TP1 | 0.5 | N/D |"
+        ],
+        "causes": [
+          "Por causa: N/D."
+        ],
+        "conclusions": [
+          "Conclusión: N/D."
+        ]
+      }
+    },
+    "configuracion_desconocida": {
+      "before": {
+        "consistent": true,
+        "groups": 1,
+        "coverage": [
+          "Total: 112. Reconciled: sí."
+        ],
+        "tp1_rows": [
+          "| TP1 | 112 | 112 | 0 | 0 | 0.5 | N/D |",
+          "| TP1 | [0.5, 0.5] |",
+          "| TP1 | 0.5 | [0.5, 0.5] |"
+        ],
+        "causes": [
+          "Por causa: N/D."
+        ],
+        "conclusions": [
+          "Conclusión: merece seguir observándose."
+        ]
+      },
+      "after": {
+        "consistent": true,
+        "groups": 1,
+        "coverage": [
+          "Total: 112. Reconciled: sí."
+        ],
+        "tp1_rows": [
+          "| TP1 | 112 | 112 | 0 | 0 | 0.5 | N/D |",
+          "| TP1 | [0.5, 0.5] |",
+          "| TP1 | 0.5 | [0.5, 0.5] |"
+        ],
+        "causes": [
+          "Por causa: N/D."
+        ],
+        "conclusions": [
+          "Conclusión: N/D."
+        ]
+      }
+    },
+    "resultado_no_es_causa": {
+      "before": {
+        "consistent": true,
+        "groups": 1,
+        "coverage": [
+          "Total: 3. Reconciled: sí."
+        ],
+        "tp1_rows": [
+          "| TP1 | 0 | 0 | 0 | 0 | N/D | N/D |",
+          "| TP1 | N/D |",
+          "| TP1 | N/D | N/D |"
+        ],
+        "causes": [
+          "Por causa: DATOS_INCOMPLETOS: 1, INVALIDA: 1, LEGACY_NO_VERIFICABLE: 1."
+        ],
+        "conclusions": [
+          "Conclusión: muestra insuficiente."
+        ]
+      },
+      "after": {
+        "consistent": true,
+        "groups": 1,
+        "coverage": [
+          "Total: 3. Reconciled: sí."
+        ],
+        "tp1_rows": [
+          "| TP1 | 0 | 0 | 0 | 0 | N/D | N/D |",
+          "| TP1 | N/D |",
+          "| TP1 | -1 | [-1, -1] |"
+        ],
+        "causes": [
+          "Por causa: N/D: 1, invalid: 1, legacy_unverified: 1."
+        ],
+        "conclusions": [
+          "Conclusión: muestra insuficiente."
+        ]
+      }
+    }
+  }
+}
