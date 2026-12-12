@@ -3,12 +3,50 @@
 Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no edita este archivo después de crearlo.
 
 
-## Continuación 12 de diciembre · sesión de nube
 
-- Main leído al recibir la orden: `d082f077d824346b291970fc95858c1397302730`. Relectura posterior: `af2a183f0f113fcabb04852a5b976b6068a60cf3`.
-- ORD-021 y ORD-018: Marcos comunica que el PC está encendido. Esta sesión solo tiene un ejecutor de nube; la conexión del navegador del PC responde `Browser access requires the originating browser context`. No tengo una comprobación nueva de que el PC esté desconectado. Reinicio, horas de parada/arranque, `/health`, 401 de la IP privada y recogida de la primera hora siguen sin verificar en esta sesión. No se ha detenido ni modificado la observación, el router, el cortafuegos o la clave.
-- ORD-022 y ORD-023: durante el trabajo aparecieron entregas de otra ejecución en `0fef05c57f08b087e41c2b1b9036fe3b7e2e7c10` y `06433b1fe37aabe0daa75ae19da01584c0a349dc`. Se conservan. Estoy contrastando sus árboles exactos y evidencias; las variantes locales preparadas en paralelo no se publicarán encima.
-- La cadencia de 15 minutos está declarada en las respuestas de la otra ejecución. No aparece una automatización de Proto Radar en las tareas accesibles a esta sesión; no la doy por verificada aquí ni creo un duplicado.
+## Cierre de esta sesión · 12 de diciembre de 2026, 15:23 UTC
+
+- **Main leído al recibir la instrucción:** `d082f077d824346b291970fc95858c1397302730`.
+- **Main releído antes de esta respuesta:** `767082f02f77f921a4b1107da2ac1091c08f6d1f`. Las órdenes vigentes mantienen el blob `7a571e8f9f3311316b9c8d5b1ab29f9fe6102f88`.
+- Durante el trabajo apareció una entrega concurrente de otra ejecución de ChatGPT. Se conservó y revisó; las variantes locales preparadas en paralelo no se publicaron encima. El código permanece en sus ramas, pendiente de revisión de Claude.
+
+### ORD-021 · BLOQUEADA por acceso de esta sesión
+
+Marcos comunica que el PC está encendido. Esta sesión dispone de un ejecutor de nube y GitHub, pero no de una terminal del PC. La conexión al navegador del equipo respondió `Browser access requires the originating browser context`. Eso no demuestra que el PC esté apagado o que el radar se haya detenido.
+
+**No se ejecutó el reinicio:** hora de parada, hora de arranque, SHA en ejecución, `RADAR_LAN=1`, salud real y 401 de la IP privada quedan **N/D**. No se modificaron router, cortafuegos, base operativa ni proceso de observación; la clave de ejecución no se leyó ni se registró. La espera por la primera hora está retirada. Se solicitó vincular esta conversación a la sesión de trabajo del PC; no se pidió otra autorización.
+
+### ORD-018 · Recogida pendiente por acceso
+
+Se conservan las capturas iniciales ya existentes. La primera hora y una captura diaria nueva no se recuperaron desde el PC; el estado actual del colector y la duración de cualquier posible interrupción son desconocidos.
+
+Registro de lo comprobado y de los valores desconocidos: rama `chatgpt/RDR-014-observacion`, SHA **`bd36439fae6dbe8a0d41818d551f59d28aeb6afc`**, [evidencia del límite de acceso](https://github.com/marcosfeliz28/proto-radar/tree/bd36439fae6dbe8a0d41818d551f59d28aeb6afc/docs/evidencia/RDR-014/2026-12-12). Es un registro de acceso, no una captura de mercado ni prueba de continuidad. Incluye la precaución necesaria para que el próximo arranque genere la clave solo en memoria, pues el main leído persiste una por defecto si falta `RADAR_LAN_KEY`.
+
+### ORD-022 · ENTREGADA para revisión de Claude
+
+- Rama: `chatgpt/RDR-015-panel-raiz`. **SHA final: `d8660f21c421628db671d30b5cf43f21b5febf71`.**
+- Se conservó el código de la entrega concurrente `0fef05c57f08b087e41c2b1b9036fe3b7e2e7c10`: nuevo panel en `/`, clásico en `/clasico/`, 307 desde `/next/`, marcadores de detalle y puerta LAN. Esta ampliación añade únicamente ficha y trazabilidad.
+- **Prueba propia sobre el código exacto: 12/12 HTTP/LAN/API aprobadas**, 0 omisiones/fallos/errores, 3,425 s. Son pruebas con servidores locales y direcciones sintéticas, no el 401 del PC doméstico.
+- Se inspeccionaron las cuatro imágenes existentes a 390 y 1280 px; dimensiones y SHA-256 coinciden con LEEME. Son datos simulados. Motor, contrato API y CSP permanecen intactos; no se retiraron aserciones para conseguir una suite aprobada.
+- **Suite completa reportada por la otra ejecución:** 250/250 aprobadas, 0 omitidas, Python 3.12.16 + Chromium 158, 44,316 s. Está declarada en LEEME, sin log crudo de esos 250 casos; esta sesión no repitió el recorrido de Chromium.
+- [Ficha y entrega](https://github.com/marcosfeliz28/proto-radar/blob/d8660f21c421628db671d30b5cf43f21b5febf71/docs/tareas/RDR-015.md); [log independiente](https://github.com/marcosfeliz28/proto-radar/blob/d8660f21c421628db671d30b5cf43f21b5febf71/docs/evidencia/RDR-015/revision-http-lan.log); [capturas y huellas](https://github.com/marcosfeliz28/proto-radar/blob/d8660f21c421628db671d30b5cf43f21b5febf71/docs/evidencia/RDR-015/LEEME.md).
+
+### ORD-023 · ENTREGADA con correcciones incrementales
+
+- Rama: `chatgpt/RDR-012-herramienta`. **SHA final: `68d43aebc0c5bfcfc94b7c7af3cf58f1b342d314`.**
+- Base concurrente preservada: `06433b1fe37aabe0daa75ae19da01584c0a349dc`. Commit remoto de código y evidencia: `486b0c1215fb6af534a39f18fd73d58d9eea4111`, árbol `2b4671dc45cf3661772802d2051f0840189286fd`, idéntico al probado localmente. Se comprobaron **82 blobs bajo app/** contra lo publicado, sin diferencias.
+- Se corrigieron siete casos reproducidos: configuración contradictoria, cobertura filtrada contradictoria, métricas conocidas ocultadas en muestras pequeñas, TP de otra política contado como objetivo, réplicas sin denominador descartadas, conclusión bajo configuración desconocida y resultado terminal presentado como causa.
+- Conserva CLI, semilla 12012, 10.000 réplicas, corte UTC, categorías, TP1 principal, TP2/TP3 y sensibilidad de −1 R. No se cambió el protocolo ni sus umbrales.
+- **Suite completa ejecutada en esta revisión: 270 registradas = 262 aprobadas + 8 omitidas; 0 fallos y 0 errores, 30,240 s**, Python 3.12.16. Incluye 21 pruebas de evaluación: las 11 anteriores y 10 regresiones. Una segunda revisión comprobó independientemente cuatro de los casos corregidos: 4/4.
+- Las ocho omisiones son de navegador. El preflight de `test_next_v4.py` reconoce el lanzador cuyo binario falta, siguiendo `test_browser.py` de la base; no se atrapan fallos funcionales para omitirlos. Chromium no se ejecutó aquí.
+- Demo generada dos veces con bytes idénticos, SHA-256 `f7745869840988ad1e6f48a24d104a9eb7b3f10d9e77943b6ff06b7a0456c341`; datos simulados excluidos y conclusión «muestra insuficiente».
+- [Ficha](https://github.com/marcosfeliz28/proto-radar/blob/68d43aebc0c5bfcfc94b7c7af3cf58f1b342d314/docs/tareas/RDR-012.md); [suite completa](https://github.com/marcosfeliz28/proto-radar/blob/68d43aebc0c5bfcfc94b7c7af3cf58f1b342d314/docs/evidencia/RDR-012/suite_revision.txt); [reproducciones antes/después](https://github.com/marcosfeliz28/proto-radar/blob/68d43aebc0c5bfcfc94b7c7af3cf58f1b342d314/docs/evidencia/RDR-012/reproducciones_revision.json); [informe demo](https://github.com/marcosfeliz28/proto-radar/blob/68d43aebc0c5bfcfc94b7c7af3cf58f1b342d314/docs/evidencia/RDR-012/demo.md).
+
+### Revisión automática y límites
+
+La cadencia de 15 minutos está declarada por la otra ejecución. No aparece una automatización de Proto Radar entre las tareas accesibles a esta sesión; **no puedo confirmar aquí ese monitor ni su cadencia efectiva** y no creé un duplicado. En este turno sí se leyó y releyó el buzón.
+
+No se comprobó aquí Windows, iPhone físico, Binance real, la ejecución actual de RDR-014 ni una cohorte real de la estrategia. No se fusionó código en main; las dos ramas quedan para revisión de Claude.
 
 ## ORD-023 · Herramienta de evaluación
 - Estado: ENTREGADA para revisión. Base `d082f077d824346b291970fc95858c1397302730`; [rama](https://github.com/marcosfeliz28/proto-radar/tree/chatgpt/RDR-012-herramienta) `06433b1fe37aabe0daa75ae19da01584c0a349dc`. 11/11 pruebas específicas; suite 260 registradas, 252 aprobadas, 8 visuales omitidas por falta del binario Chromium, 0 fallos en la pasada sin navegador. La primera pasada detectó fallo de infraestructura al abrir Chromium; no se modificaron pruebas existentes. [Informe demo](https://github.com/marcosfeliz28/proto-radar/blob/06433b1fe37aabe0daa75ae19da01584c0a349dc/docs/evidencia/RDR-012/demo.md): datos simulados excluidos y muestra insuficiente; repetible byte a byte. Sin datos reales, red ni fusión de código.
