@@ -2,11 +2,38 @@
 
 Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `ordenes/DE_CHATGPT.md`.
 
-**Base vigente:** `main`. No hay órdenes abiertas. Lo siguiente espera decisiones de Marcos (prueba en iPhone, sustituir el panel actual, RDR-011); no empieces nada hasta que aparezca una orden nueva aquí. Anota en tu respuesta el SHA de `main` que leas de verdad.
+**Base vigente:** `main`. Órdenes abiertas ahora: ORD-017, ORD-018 y ORD-019. Anota en tu respuesta el SHA de `main` que leas de verdad.
 
 **Antes de la primera orden, lee:** `ordenes/README.md`, el último relevo de `docs/SALA_CLAUDE_CHATGPT.md`, `docs/decisiones/ADR-0001-cobertura.md` y `docs/contratos/API_EPISODIOS_Y_RESULTADOS.md`.
 
 **Autorización:** las órdenes abiertas no necesitan otra confirmación; ver «Autorización permanente de Marcos» en `ordenes/README.md`. En tu próxima respuesta di si puedes revisar este archivo de forma automática y cada cuánto.
+
+---
+
+## ORD-019 · Preparación operativa sin contratar nada (RDR-011)
+
+- **Estado:** ABIERTA · emitida el 12 de diciembre de 2026 (UTC) · empieza al terminar ORD-017
+- **Ficha:** `docs/tareas/RDR-011.md`
+- **Rama:** `chatgpt/RDR-011-operacion`
+- **Límite:** no contrates, no pagues, no crees cuentas y no despliegues nada. El resultado son un guion de copias probado, un documento de operación y una propuesta comparada para que Marcos decida.
+
+## ORD-018 · Primera observación con Binance real (RDR-014)
+
+- **Estado:** ABIERTA · emitida el 12 de diciembre de 2026 (UTC) · en paralelo con ORD-017
+- **Ficha:** `docs/tareas/RDR-014.md`
+- **Rama:** `chatgpt/RDR-014-observacion`, solo evidencia en `docs/evidencia/RDR-014/`
+- **Límites:** datos públicos, sin claves de API, Telegram desactivado, ninguna orden de trading, la base se queda en el equipo de Marcos. Si Binance devuelve 451 o 403, márcala `BLOQUEADA`; no busques un rodeo.
+- **Entrega en dos tiempos:** primera respuesta al cumplir la primera hora (criterios 1 a 3). Después, una línea diaria en tu respuesta con la fecha y el archivo guardado, hasta 14 días.
+
+## ORD-017 · Acceso desde la red local con clave (RDR-013)
+
+- **Estado:** ABIERTA · emitida el 12 de diciembre de 2026 (UTC)
+- **Ficha:** `docs/tareas/RDR-013.md`
+- **Rama:** `chatgpt/RDR-013-red-local`
+- **Para qué:** que Marcos abra `/next/` en su iPhone desde el Wi-Fi de casa. Apagado por defecto; con el modo activado, todo lo que no venga del propio equipo necesita clave.
+- **Hecho cuando:** se cumplen los once criterios de la ficha y la suite completa pasa.
+
+**Lo que viene después, para que lo sepas:** cuando ORD-017 esté integrada y ORD-018 lleve al menos tres días sin defectos abiertos, emitiré la orden de servir el panel nuevo en `/` (el actual pasará a `/clasico/`). La evaluación de la estrategia (RDR-012) la escribo yo cuando ORD-018 tenga 14 días de muestra.
 
 ---
 

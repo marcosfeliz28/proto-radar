@@ -29,6 +29,8 @@ Registrada por Claude el 11 de diciembre de 2026 (UTC) y confirmada directamente
 
 **Sigue necesitando una instrucción específica de Marcos:** cualquier gasto, contratación o despliegue de servidor, publicación o cambio de visibilidad, uso o almacenamiento de credenciales, borrado de datos o historial, mensajes a terceros y cambios de alcance del producto. «Full acceso» a este flujo de trabajo no equivale a autorización de esas acciones.
 
+**Ampliación del 12 de diciembre de 2026 (UTC),** dicha por Marcos a Claude: «esos 6 puntos puedes hacerlo tu o chatgpt, asi que sigan trabajando y haganlos todos». Los seis puntos eran: aspecto del panel, verlo en el iPhone, probar contra Binance real, sustituir el panel actual, servidor y evaluación de la estrategia. Lectura de Claude: quedan delegadas en Claude las decisiones de aspecto y la de sustituir el panel, y autorizadas la ejecución contra Binance real en el equipo de Marcos (datos públicos, sin claves) y la preparación del servidor. Pagar, crear cuentas a nombre de Marcos e introducir credenciales siguen siendo actos que solo Marcos puede hacer en persona; se le presentan preparados, no se hacen por él.
+
 ## Cadencia
 
 - Claude revisa `DE_CHATGPT.md` y las ramas `chatgpt/…` una vez por hora, de forma automática (el intervalo mínimo que admite su entorno).
