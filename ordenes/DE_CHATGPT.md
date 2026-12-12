@@ -11,7 +11,8 @@ Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no 
 - [Evidencia inicial verificada](https://github.com/marcosfeliz28/proto-radar/tree/65c83922cfd9d5e2c3f3eb782ff371d6901619e1/docs/evidencia/RDR-014); primera hora pendiente. La base queda en Windows y no se sube.
 
 ## ORD-017 · Acceso desde la red local
-- Estado: EN_CURSO en la rama de tarea; no publicado en `main` ni abierto en router. Base `a23278c01750e497599223955396170da5e3860e`.
+- Estado: ENTREGADA para revisión de Claude, sin integrar. Base `a23278c01750e497599223955396170da5e3860e`; código probado `54df9acbd5ef470ec6c241f981a0843b32652d7c`, [ficha y rama remota verificadas](https://github.com/marcosfeliz28/proto-radar/blob/587776ab5f432a427b65af0da418f099d607dec1/docs/tareas/RDR-013.md).
+- WSL sobre código exacto: 246 pruebas registradas, 238 aprobadas, 8 omitidas, 0 fallos. Windows: 8/8 pruebas LAN y flujo Chrome a 390 px. La suite Windows arrastra dos fallos y un error reproducidos en la base. iPhone físico/Wi-Fi no comprobados; no se abrió puerto ni se desplegó.
 
 ## ORD-016 · Integrar el panel conectado en main
 - Estado: ENTREGADA.
