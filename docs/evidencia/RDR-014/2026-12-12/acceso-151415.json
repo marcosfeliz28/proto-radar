@@ -1,0 +1,32 @@
+{
+  "record_type": "access_verification",
+  "recorded_utc": "2026-12-12T15:14:15Z",
+  "main_read_at_start": "d082f077d824346b291970fc95858c1397302730",
+  "evidence_base": "efca7a6c1194ecc8b078e248c4c589fbf7d1c14c",
+  "operator_environment": "cloud",
+  "user_reports_pc_on": true,
+  "pc_connection_verified": false,
+  "connection_error": "Browser access requires the originating browser context. Open ChatGPT in the browser with the connected extension and try again.",
+  "ord021": {
+    "status": "BLOQUEADA_POR_ACCESO_DE_ESTA_SESION",
+    "restart_attempted_on_pc": false,
+    "stop_utc": null,
+    "start_utc": null,
+    "running_main_sha": null,
+    "radar_lan_verified": null,
+    "health_http_status": null,
+    "lan_without_session_http_status": null
+  },
+  "ord018": {
+    "initial_start_reported_utc": "2026-12-12T00:22:22.387Z",
+    "first_hour_target_utc": "2026-12-12T01:22:22.387Z",
+    "first_hour_evidence_obtained_in_this_session": false,
+    "daily_capture_obtained_in_this_session": false,
+    "collector_running_now": null,
+    "downtime_seconds": null
+  },
+  "changes_on_pc": [],
+  "firewall_changed": false,
+  "router_ports_changed": false,
+  "runtime_key_read_or_recorded": false
+}
