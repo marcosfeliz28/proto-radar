@@ -1,4 +1,4 @@
-"""Integración de /next/ con el radar local y Chromium opcional."""
+"""Integración de los paneles con el radar local y Chromium opcional."""
 from __future__ import annotations
 
 import ast
@@ -107,7 +107,12 @@ class NextV4Tests(unittest.TestCase):
 
     def test_static_routes_share_security_headers_and_host_check(self):
         for path, mime in (
-            ('/next/', 'text/html; charset=utf-8'),
+            ('/', 'text/html; charset=utf-8'),
+            ('/clasico/', 'text/html; charset=utf-8'),
+            ('/app.js', 'text/javascript; charset=utf-8'),
+            ('/style.css', 'text/css; charset=utf-8'),
+            ('/clasico/app.js', 'text/javascript; charset=utf-8'),
+            ('/clasico/style.css', 'text/css; charset=utf-8'),
             ('/next/app.js', 'text/javascript; charset=utf-8'),
             ('/next/style.css', 'text/css; charset=utf-8'),
         ):
@@ -117,9 +122,22 @@ class NextV4Tests(unittest.TestCase):
                 self.assertEqual(headers['Content-Type'], mime)
                 self.assertEqual({key: headers[key] for key in SECURITY_HEADERS}, SECURITY_HEADERS)
                 self.assertEqual(self.request(path, 'external.invalid')[0], 403)
-        self.assertIn(b'data-radar-api="true"', self.request('/next/')[2])
-        self.assertNotIn(b'data-radar-api', self.request('/')[2])
+        self.assertIn(b'data-radar-api="true"', self.request('/')[2])
+        self.assertIn(b'id="rows"', self.request('/clasico/')[2])
+        self.assertNotIn(b'data-radar-api', self.request('/clasico/')[2])
+        self.assertEqual(self.request('/app.js')[2], self.request('/next/app.js')[2])
+        self.assertEqual(self.request('/style.css')[2], self.request('/next/style.css')[2])
+        self.assertNotEqual(self.request('/app.js')[2], self.request('/clasico/app.js')[2])
+        self.assertNotEqual(self.request('/style.css')[2], self.request('/clasico/style.css')[2])
         self.assertEqual(self.request('/fixtures/state.json')[0], 404)
+
+    def test_legacy_redirects_are_local_temporary_and_uncached(self):
+        for path, destination in (('/next/', '/'), ('/next', '/'), ('/clasico', '/clasico/')):
+            with self.subTest(path=path):
+                status, headers, body = self.request(path)
+                self.assertEqual((status, headers['Location'], body), (307, destination, b''))
+                self.assertEqual(headers['Cache-Control'], 'no-store')
+                self.assertEqual(self.request(path, 'external.invalid')[0], 403)
 
     def test_engine_episodes_and_results_show_coverage_and_excluded_excursions(self):
         episodes = json.loads(self.request('/api/episodes')[2])['episodes']
@@ -178,11 +196,33 @@ class NextV4Tests(unittest.TestCase):
                     with self.subTest(width=width):
                         self.check_views(browser, width, height, capture, exercise_states=width == 1280)
 
+    def check_bookmarks_and_capture(self, context, width, capture):
+        # Isolate the navigation checks so their cancelled polling requests cannot
+        # contaminate the existing overlap check on a different browser page.
+        page = context.new_page()
+        try:
+            page.set_default_timeout(10000)
+            for fragment in ('#/detalle/ABCUSDT', '#detail/ABCUSDT'):
+                page.goto(self.base + '/next/' + fragment)
+                self.assertEqual(page.url, self.base + '/' + fragment)
+                self.assertTrue(page.locator('#view-detail').is_visible())
+                self.assertEqual(page.evaluate('detailSymbol()'), 'ABCUSDT')
+            if capture:
+                page.goto(self.base + '/')
+                page.locator('#radar-list .symbol-button').first.wait_for()
+                page.screenshot(path=str(Path(capture) / f'raiz-{width}.png'))
+                page.goto(self.base + '/clasico/')
+                page.locator('#rows article h2').first.wait_for()
+                page.screenshot(path=str(Path(capture) / f'clasico-{width}.png'))
+        finally:
+            page.close()
+
     def check_views(self, browser, width, height, capture, exercise_states):
         context = browser.new_context(viewport={'width': width, 'height': height},
                                       is_mobile=width == 390, has_touch=width == 390,
                                       reduced_motion='reduce')
         try:
+            self.check_bookmarks_and_capture(context, width, capture)
             page = context.new_page()
             page.set_default_timeout(10000)
             errors, requests, active, overlap = [], [], set(), []
@@ -200,7 +240,7 @@ class NextV4Tests(unittest.TestCase):
             page.on('request', track_request)
             page.on('requestfinished', lambda request: active.discard(urlsplit(request.url).path))
             page.on('requestfailed', lambda request: active.discard(urlsplit(request.url).path))
-            page.goto(self.base + '/next/')
+            page.goto(self.base + '/')
             page.locator('#mode-ribbon').get_by_text('Datos simulados', exact=True).wait_for()
             page.locator('#radar-list .symbol-button').first.wait_for()
             self.assertTrue(page.locator('.copy-button').first.is_visible())

@@ -27,10 +27,12 @@ from .storage import CATEGORIES
 
 log = logging.getLogger('radar.http')
 STATIC = {
-    '/': ('index.html', 'text/html; charset=utf-8'),
-    '/app.js': ('app.js', 'text/javascript; charset=utf-8'),
-    '/style.css': ('style.css', 'text/css; charset=utf-8'),
-    '/next/': ('next/index.html', 'text/html; charset=utf-8'),
+    '/': ('next/index.html', 'text/html; charset=utf-8'),
+    '/app.js': ('next/app.js', 'text/javascript; charset=utf-8'),
+    '/style.css': ('next/style.css', 'text/css; charset=utf-8'),
+    '/clasico/': ('index.html', 'text/html; charset=utf-8'),
+    '/clasico/app.js': ('app.js', 'text/javascript; charset=utf-8'),
+    '/clasico/style.css': ('style.css', 'text/css; charset=utf-8'),
     '/next/app.js': ('next/app.js', 'text/javascript; charset=utf-8'),
     '/next/style.css': ('next/style.css', 'text/css; charset=utf-8'),
     '/favicon.svg': ('favicon.svg', 'image/svg+xml'),
@@ -222,7 +224,7 @@ class _LanAccess:
         for addr in sorted(addresses, key=lambda a: (a.version, int(a))):
             if addr.version == 6 and addr.is_link_local:
                 continue
-            print(f'Panel para el iPhone: http://{_format_host(addr, port)}/next/', flush=True)
+            print(f'Panel para el iPhone: http://{_format_host(addr, port)}/', flush=True)
         if not any(a.version == 4 or not a.is_link_local for a in addresses):
             print(f'No se detectó IP para el iPhone; consulta ipconfig (Wi-Fi), puerto {port}.', flush=True)
         if sys.stdout.isatty():
@@ -304,7 +306,7 @@ def make_handler(scanner, store, port, cfg=None, lan=None):
         cached = static_cache.get(path)
         if not cached or cached[0] != mtime:
             data = file.read_bytes()
-            if path == '/next/':
+            if path == '/':
                 # El panel servido por el radar nunca debe recurrir a fixtures.
                 data = data.replace(b'<html ', b'<html data-radar-api="true" ', 1)
             cached = (mtime, data, '"' + hashlib.sha256(data).hexdigest()[:16] + '"')
@@ -385,7 +387,8 @@ def make_handler(scanner, store, port, cfg=None, lan=None):
                 return True
             self.close_connection = True
             headers = {'Connection': 'close'}
-            if self.path in ('/', '/next/') and self.command in ('GET', 'HEAD'):
+            if (urllib.parse.urlparse(self.path).path in ('/', '/next', '/next/', '/clasico', '/clasico/')
+                    and self.command in ('GET', 'HEAD')):
                 self.reply(401, (WEB / 'next/lan-login.html').read_bytes(),
                            'text/html; charset=utf-8', extra=headers)
             else:
@@ -439,6 +442,10 @@ def make_handler(scanner, store, port, cfg=None, lan=None):
                     return self.reply(200, (WEB / 'next/lan-login.html').read_bytes(), 'text/html; charset=utf-8')
                 if self.path == LAN_LOGIN_SCRIPT:
                     return self.reply(200, (WEB / 'next/lan-login.js').read_bytes(), 'text/javascript; charset=utf-8')
+            # Leave the fragment out of Location: browsers inherit the bookmark fragment.
+            if path in ('/next', '/next/', '/clasico'):
+                target = '/clasico/' if path == '/clasico' else '/'
+                return self.reply(307, b'', extra={'Location': target})
             if path in STATIC:
                 return self.reply(200, *static(path))
             if path == '/api/state':
