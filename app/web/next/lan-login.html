@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acceso local · Proto Radar</title>
+<script defer src="/next/lan-login.js"></script>
+</head>
+<body>
+<main>
+<h1>Acceso local a Proto Radar</h1>
+<p>Introduce la clave LAN que aparece en la consola de tu computadora. Úsala solo en el Wi-Fi privado de casa.</p>
+<form method="post" action="/next/login" id="lan-form">
+<label for="lan-key">Clave LAN</label>
+<input id="lan-key" name="key" type="password" maxlength="1024" required>
+<button type="submit" disabled>Entrar</button>
+</form>
+<p id="lan-status" role="status" aria-live="polite"></p>
+<noscript>Activa JavaScript para entrar al panel.</noscript>
+</main>
+</body>
+</html>

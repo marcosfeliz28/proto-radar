@@ -1,15 +1,35 @@
 """Configuración validada: variables de entorno, archivo .env y valores por defecto."""
 from __future__ import annotations
 
+import ipaddress
 import os
 import re
 import urllib.parse
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / 'web'
 LOCAL_HOSTS = ('127.0.0.1', 'localhost', '::1')
+PRIVATE_LAN = tuple(map(ipaddress.ip_network, (
+    '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16',
+    'fe80::/10', 'fc00::/7',
+)))
+
+
+def lan_address(value):
+    # Normaliza IPv4 en sockets duales; no usa is_private.
+    try:
+        addr = ipaddress.ip_address(value.split('%', 1)[0])
+    except ValueError:
+        return None
+    return getattr(addr, 'ipv4_mapped', None) or addr
+
+
+def private_lan(addr):
+    return addr is not None and any(addr in net for net in PRIVATE_LAN)
+
+
 TOKEN_RE = re.compile(r'^\d{5,}:[A-Za-z0-9_-]{30,}$')
 CHAT_RE = re.compile(r'^(-?\d{3,}|@[A-Za-z0-9_]{4,})$')
 
@@ -106,6 +126,8 @@ class Config:
     telegram_token: str = ''
     telegram_chat: str = ''
     log_level: str = 'INFO'
+    lan: bool = False
+    lan_key: str = field(default='', repr=False)
 
     @property
     def cost_pct(self) -> float:
@@ -135,7 +157,17 @@ class Config:
     def from_env(cls, env=os.environ) -> 'Config':
         d = cls()
         host = env.get('HOST', d.host).strip() or d.host
-        if host not in LOCAL_HOSTS:
+        lan = env.get('RADAR_LAN') == '1'
+        lan_key = env.get('RADAR_LAN_KEY', '') if lan else ''
+        if lan:
+            # Mantiene el HOST habitual del .env al alternar el modo.
+            if host in LOCAL_HOSTS:
+                host = '::' if host == '::1' else '0.0.0.0'
+            elif host not in ('0.0.0.0', '::') and not private_lan(lan_address(host)):
+                raise ConfigError('En modo LAN, HOST debe ser una dirección privada o un comodín local')
+            if lan_key and (len(lan_key) < 16 or len(lan_key) > 1024 or not lan_key.isprintable()):
+                raise ConfigError('RADAR_LAN_KEY requiere de 16 a 1024 caracteres imprimibles')
+        elif host not in LOCAL_HOSTS:
             raise ConfigError('HOST solo admite localhost; para acceso remoto use un proxy autenticado con TLS')
         api_base = env.get('RADAR_API_BASE', d.api_base).strip().rstrip('/')
         try:
@@ -199,4 +231,6 @@ class Config:
             telegram_token=token,
             telegram_chat=chat,
             log_level=level,
+            lan=lan,
+            lan_key=lan_key,
         )
