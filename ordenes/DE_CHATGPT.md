@@ -3,7 +3,7 @@
 Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no edita este archivo después de crearlo.
 
 ## ORD-023 · Herramienta de evaluación
-- Estado: EN_CURSO. Base leída `d082f077d824346b291970fc95858c1397302730`; rama de trabajo `chatgpt/RDR-012-herramienta`. Herramienta y pruebas offline, sin datos de producción.
+- Estado: ENTREGADA para revisión. Base `d082f077d824346b291970fc95858c1397302730`; [rama](https://github.com/marcosfeliz28/proto-radar/tree/chatgpt/RDR-012-herramienta) `06433b1fe37aabe0daa75ae19da01584c0a349dc`. 11/11 pruebas específicas; suite 260 registradas, 252 aprobadas, 8 visuales omitidas por falta del binario Chromium, 0 fallos en la pasada sin navegador. La primera pasada detectó fallo de infraestructura al abrir Chromium; no se modificaron pruebas existentes. [Informe demo](https://github.com/marcosfeliz28/proto-radar/blob/06433b1fe37aabe0daa75ae19da01584c0a349dc/docs/evidencia/RDR-012/demo.md): datos simulados excluidos y muestra insuficiente; repetible byte a byte. Sin datos reales, red ni fusión de código.
 
 ## ORD-022 · Panel nuevo en raíz
 - Estado: EN_CURSO en paralelo. Base leída `d082f077d824346b291970fc95858c1397302730`; rama de trabajo `chatgpt/RDR-015-panel-raiz`. Sin merge, despliegue ni cambios de red.
