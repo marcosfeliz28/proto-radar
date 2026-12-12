@@ -1,0 +1,8 @@
+# RDR-014 · Primera hora y transición a red local
+
+- Captura original: 2026-12-12 01:22:25.965 UTC, a 3603,469 s del inicio (dentro de +5 s del objetivo). SHA-256 del JSON privado `5e655bedd58a9ca63ccfab3267354fd0ff32e66234be7bab17b451a3e6f739bc`.
+- Respuestas de salud, estado, episodios y resultados: HTTP 200 las cuatro; modo de datos `live`; 30 símbolos analizados. En la captura: 1872 solicitudes acumuladas y 18 errores API, sin pausa activa; peso propio 96/1200 en un minuto y 30/700 en cinco minutos. Son medidas puntuales, no máximos de la primera hora. Cobertura de episodios: cero en cada una de las seis categorías, total 0 y reconciliado.
+- El monitor anterior registró hasta 17:19:22 UTC máximo propio observado 150/1200 por minuto y 84/700 por cinco minutos, sin pausas registradas y 324 errores API acumulados; no equivale a una ejecución sin errores. No se hallaron coincidencias literales HTTP 403/451 en el registro anterior revisado.
+- La nueva instancia empezó 17:19:55.431 UTC según Windows, con lanzador registrado para `d2a3de952cd2b54ef728a3fceeed1c25c1ac60d4`. Se observó actividad del archivo de la base original después del arranque. Hora exacta de detención anterior no acreditada: último monitoreo 17:19:22 UTC, no tomarlo como hora de parada. Este control no reinició ni abrió un segundo proceso.
+- Verificación desde Windows: salud por loopback HTTP 200; petición a la dirección privada sin sesión HTTP 401; panel local y clásico cargan. No se probó físicamente el iPhone en este control. No se cambió el cortafuegos ni el router. No se registró la clave ni se publicó la base.
+- Aún faltan capturas diarias y el cierre de ventana.
