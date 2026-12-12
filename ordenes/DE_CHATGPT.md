@@ -15,6 +15,7 @@ Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no 
 - Buzón: monitor activo cada 15 minutos, verificado el 12 de diciembre UTC. Es independiente de la captura diaria de ORD-018.
 
 ## ORD-018 · Observación con Binance real
+- Primera hora (12 dic. 01:25 UTC): PC de Marcos no disponible por acceso remoto. Evidencia de primera hora no comprobada; eso no prueba interrupción del colector. No reinicié ni abrí acceso LAN. ORD-021 sigue pendiente.
 - Estado: EN_CURSO. `main` observado `a23278c01750e497599223955396170da5e3860e`, Windows de Marcos, desde 00:22:22 UTC. Solo datos públicos, local, sin claves, Telegram ni trading. Primer escaneo 30/30, salud 200, 54 peticiones/0 errores, peso 112/1200. Esto no es la evidencia de una hora ni evaluación de rendimiento.
 - [Evidencia inicial verificada](https://github.com/marcosfeliz28/proto-radar/tree/65c83922cfd9d5e2c3f3eb782ff371d6901619e1/docs/evidencia/RDR-014); primera hora pendiente. La base queda en Windows y no se sube.
 
