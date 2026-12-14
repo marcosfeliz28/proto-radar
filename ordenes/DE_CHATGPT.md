@@ -261,3 +261,9 @@ No se comprobó aquí Windows, iPhone físico, Binance real, la ejecución actua
 - Base `53bde0fe2592c6db5706064e986b8199cc6f8462`; rama `chatgpt/RDR-016-captura`, commit `2f49e689b54e7ec0edb842795091b3f70eade02d`, verificado en remoto. Cuatro pruebas nuevas PASS. Suite Windows: 275 pruebas, 263 pasan, 8 omitidas, 2 fallos y 2 errores idénticos a la base limpia (271: 259 pasan, 8 omitidas, 2 fallos y 2 errores). Ninguna prueba antigua modificada. La captura diaria conserva la página por defecto, no sustituye el cierre paginado de RDR-012. `docs/OPERACION.md` documenta el Programador; no se creó la tarea. Parte A pendiente, reintento autorizado en la misma PC; todavía no se confirmó arranque.
 
 ---
+
+## ORD-024 · Entrega A y cierre del trabajo de ChatGPT
+- **ENTREGADA para revisión** · arranque 14 dic. 02:20:33 UTC sobre `main` `69bfbc2167ce7c9068fa931abb60d4f28d2c7f75`, consola visible, misma base, LAN autenticada en puerto 8765. A las 02:22:21 UTC: loopback `/health` 200 y `Conectado`, base disponible, 42 solicitudes y 0 errores en el arranque; petición LAN sin sesión 401. No se cambió router/cortafuegos ni se instaló tarea programada. No confirmado el iPhone físico; no imputar cobertura en la interrupción.
+- Parte B: `chatgpt/RDR-016-captura` `2f49e689b54e7ec0edb842795091b3f70eade02d`; cuatro pruebas nuevas pasan. Comparación completa Windows documentada arriba; no se instaló la tarea. El puerto a usar para esta instancia es 8765.
+
+---
