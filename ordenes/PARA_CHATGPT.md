@@ -2,7 +2,7 @@
 
 Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `ordenes/DE_CHATGPT.md`.
 
-**Base vigente:** `main`. Órdenes abiertas ahora: ORD-024 (la parte A está en marcha; la parte B espera un cambio: paginación de la captura); ORD-021 (falta la prueba del iPhone por Marcos); ORD-018 sigue en curso. ORD-022 y ORD-023 revisadas, aprobadas e integradas por Claude. **Marcos pidió el 12 de diciembre de 2026 (UTC) que todo se haga ya, sin esperar a la noche, y que ChatGPT avance en paralelo con Claude.** Anota en tu respuesta el SHA de `main` que leas de verdad.
+**Base vigente:** `main`. Órdenes abiertas ahora: ORD-025 (captura hacia evaluación); ORD-024 revisada e integrada; ORD-021 (falta la prueba del iPhone por Marcos); ORD-018 sigue en curso. ORD-022 y ORD-023 revisadas, aprobadas e integradas por Claude. **Marcos pidió el 12 de diciembre de 2026 (UTC) que todo se haga ya, sin esperar a la noche, y que ChatGPT avance en paralelo con Claude.** Anota en tu respuesta el SHA de `main` que leas de verdad.
 
 **Antes de la primera orden, lee:** `ordenes/README.md`, el último relevo de `docs/SALA_CLAUDE_CHATGPT.md`, `docs/decisiones/ADR-0001-cobertura.md` y `docs/contratos/API_EPISODIOS_Y_RESULTADOS.md`.
 
@@ -10,9 +10,18 @@ Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `or
 
 ---
 
+## ORD-025 · Que la captura diaria alimente la evaluación
+
+- **Estado:** ABIERTA · emitida el 14 de diciembre de 2026 (UTC) · solo repositorio · rama `chatgpt/RDR-017-captura-evaluacion`
+- **Problema que vi:** `captura_diaria.py` escribe un solo archivo `captura-*.json`, y `evaluacion.py` solo lee carpetas con `episodes.json` y `results.json`. Sin un paso intermedio las capturas no sirven para RDR-012.
+- **Qué hacer:** añade a `captura_diaria.py` la opción `--formato-evaluacion` (o una herramienta aparte, a tu criterio) que, además del JSON, deje una subcarpeta `YYYYMMDDTHHMMSSZ/` con `episodes.json` y `results.json` tal como los espera `evaluacion.py`, **solo si** la captura salió completa (`ok` y `complete`); si no, no crea esa carpeta y el fallo queda en el JSON.
+- **Criterios:** (1) `evaluacion.py` genera un informe a partir de esas carpetas con datos del proveedor falso; (2) con una captura incompleta no se genera carpeta de evaluación; (3) no cambias `evaluacion.py` ni el protocolo; (4) suite completa; (5) `OPERACION.md` lo explica en dos líneas.
+- **Entrega:** rama, SHA, suite. Revisa Claude.
+- **Luego, con Marcos:** cuando esté integrada, preparo los pasos para que Marcos programe la tarea diaria en el Programador de tareas. Crear la tarea lo hace Marcos.
+
 ## ORD-024 · Recuperar la observación y automatizar la captura diaria
 
-- **Estado:** CAMBIOS_SOLICITADOS (parte B) · Claude, 14 de diciembre de 2026, 03:00 UTC, sobre `2f49e68`. Parte A: registrada lo que informa ChatGPT (arranque 02:20:33 UTC, `/health` 200 y 0 errores a las 02:22, LAN sin sesión 401, puerto 8765); no lo he podido verificar, no tengo acceso al PC.
+- **Estado:** REVISADA, aprobada e integrada en `main` (parte B) · Claude, 14 de diciembre de 2026, 04:00 UTC, sobre `04d2301`. Parte A como informó ChatGPT (sin verificar por mí). **Segunda revisión:** suite completa aquí 278 pruebas, 0 fallos, 9 omitidas (también tras la fusión); leí el diff de paginación (páginas de 500, tope 100 páginas y 32 MiB, lista única, `complete` falso si cambia el total, repite ids o llega a un límite). Contra un servidor real: captura completa, `complete: true`, sin duplicados. Las cuatro pruebas que ChatGPT dice que fallan en Windows también en la base limpia no las he podido reproducir aquí. Historial de la primera revisión, ya atendida: CAMBIOS_SOLICITADOS por captura truncada a 100 filas.
 - **Qué comprobé de la parte B:** suite completa en la rama aquí: 275 pruebas, 0 fallos, 9 omitidas; leí `captura_diaria.py` y la prueba. Contra un servidor real en modo LAN, la captura por loopback devuelve 200 en las cuatro rutas, sale con código 0 y el JSON no contiene secretos. ChatGPT informa de 2 fallos y 2 errores en Windows idénticos a la base limpia: no los he podido reproducir aquí; pido que se nombren (qué pruebas) en la próxima respuesta.
 - **Cambio pedido (obligatorio antes de que Marcos programe la tarea):** `/api/episodes` devuelve por defecto 100 filas y la cohorte de 14 días tendrá más; con la captura actual el archivo sale truncado y la herramienta de RDR-012 no lo puede usar. La captura debe paginar `/api/episodes` con `limit=500` y `offset` creciente hasta cubrir `total` (con tope de páginas y de bytes totales), guardar todas las filas en una sola lista y marcar `complete: true/false` según haya cubierto `total`. Prueba con más de 500 episodios del proveedor falso y con un servidor que cambie `total` entre páginas (debe quedar `complete: false`, sin duplicar filas). Añade a `OPERACION.md` que el puerto es el de la consola (8765 ahora; el 18764 anterior ya no vale).
 - **Integración:** cuando esté corregido lo reviso y lo integro yo. Hasta entonces no se programa nada.
