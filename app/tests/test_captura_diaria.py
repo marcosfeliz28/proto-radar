@@ -24,6 +24,7 @@ from tests import test_results_v4
 from tools import captura_diaria
 
 SCRIPT = Path(captura_diaria.__file__).resolve()
+EVALUATION = SCRIPT.with_name('evaluacion.py')
 
 
 class CapturaDiariaTests(unittest.TestCase):
@@ -42,10 +43,10 @@ class CapturaDiariaTests(unittest.TestCase):
         self.addCleanup(server.shutdown)
         return server.server_port
 
-    def capture(self, port):
+    def capture(self, port, *flags):
         run = subprocess.run(
             [sys.executable, '-B', str(SCRIPT), '--port', str(port),
-             '--output-dir', str(self.output)],
+             '--output-dir', str(self.output), *flags],
             cwd=self.root, capture_output=True, text=True, timeout=30, check=False,
             env={**os.environ, 'HTTP_PROXY': 'http://127.0.0.1:1',
                  'NO_PROXY': '', 'RADAR_LAN_KEY': 'TEST_ENV_SECRET'},
@@ -58,7 +59,7 @@ class CapturaDiariaTests(unittest.TestCase):
         self.assertEqual(list(self.output.glob('*.tmp')), [])
         return run.returncode, json.loads(raw)
 
-    def test_radar_with_fake_provider(self):
+    def _radar_with_fake_provider(self, *flags):
         fake_port = self.serve(fake_binance.make())
         cfg = Config(port=0, request_gap_ms=0, retries=0,
                      api_base=f'http://127.0.0.1:{fake_port}')
@@ -71,7 +72,7 @@ class CapturaDiariaTests(unittest.TestCase):
         for index in range(503):
             test_results_v4.ResultsV4Tests.add(self, f'FAKE{index}USDT', now - index)
         radar_port = self.serve(make_server(cfg, scanner, store))
-        code, capture = self.capture(radar_port)
+        code, capture = self.capture(radar_port, *flags)
         self.assertEqual(code, 0)
         self.assertTrue(capture['ok'])
         self.assertEqual(datetime.fromisoformat(capture['started_utc']).utcoffset().total_seconds(), 0)
@@ -85,6 +86,43 @@ class CapturaDiariaTests(unittest.TestCase):
         self.assertGreaterEqual(episodes['total'], 503)
         self.assertEqual(len({row['id'] for row in episodes['episodes']}), episodes['total'])
         self.assertIn('coverage', routes['/api/results']['json'])
+
+        return routes
+
+    def test_radar_with_fake_provider(self):
+        self._radar_with_fake_provider()
+        self.assertFalse(any(p.is_dir() for p in self.output.iterdir()))
+
+    def test_complete_capture_can_feed_evaluation(self):
+        routes = self._radar_with_fake_provider('--formato-evaluacion')
+        pairs = [d for d in self.output.iterdir() if d.is_dir()]
+        self.assertEqual(len(pairs), 1)
+        self.assertRegex(pairs[0].name, r'^\d{8}T\d{6}Z$')
+        self.assertEqual({p.name for p in pairs[0].iterdir()}, {'episodes.json', 'results.json'})
+        for name in ('episodes', 'results'):
+            payload = json.loads((pairs[0] / f'{name}.json').read_text(encoding='utf-8'))
+            self.assertEqual(payload, routes[f'/api/{name}']['json'])
+        report = self.root / 'report'
+        report.mkdir()
+        evaluation = subprocess.run(
+            [sys.executable, '-B', str(EVALUATION), str(self.output), str(report),
+             '--inicio-ms', str(int(time.time() * 1000) - 2000)],
+            cwd=self.root, text=True, capture_output=True, timeout=30, check=False,
+        )
+        self.assertEqual(evaluation.returncode, 0, evaluation.stderr)
+        self.assertIn('muestra insuficiente', (report / 'informe.md').read_text(encoding='utf-8').lower())
+
+    def test_evaluation_pair_not_overwritten(self):
+        self.output.mkdir()
+        started = datetime.fromisoformat('2026-12-14T04:05:55+00:00')
+        existing = self.output / '20261214T040555Z'
+        existing.mkdir()
+        path = existing / 'episodes.json'
+        path.write_text('existing', encoding='utf-8')
+        with self.assertRaises(FileExistsError):
+            captura_diaria._write_evaluation(self.output, started, {})
+        self.assertEqual(path.read_text(encoding='utf-8'), 'existing')
+        self.assertEqual(list(existing.iterdir()), [path])
 
     def test_stopped_server_still_leaves_gap(self):
         # Keep the port reserved but not listening; nothing can answer there.
@@ -150,7 +188,9 @@ class CapturaDiariaTests(unittest.TestCase):
                 self.end_headers()
                 self.wfile.write(json.dumps(body).encode())
 
-        code, capture = self.capture(self.serve(ThreadingHTTPServer(('127.0.0.1', 0), Handler)))
+        code, capture = self.capture(
+            self.serve(ThreadingHTTPServer(('127.0.0.1', 0), Handler)), '--formato-evaluacion')
+        self.assertFalse(any(p.is_dir() for p in self.output.iterdir()))
         self.assertEqual(code, 1)
         self.assertFalse(capture['ok'])
         episodes = capture['routes']['/api/episodes']
