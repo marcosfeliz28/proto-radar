@@ -256,3 +256,8 @@ No se comprobó aquí Windows, iPhone físico, Binance real, la ejecución actua
 - **EN_CURSO** · 14 dic. 2026 UTC. Parte A y B separadas: recuperación en el Windows de Marcos con la misma base, y herramienta de captura en `chatgpt/RDR-016-captura`. Aún no informo arranque ni pruebas como hechos. La revisión automática de órdenes está configurada cada 15 minutos; el Programador de tareas de Windows queda a cargo de Marcos.
 
 ---
+
+## ORD-024 · Entrega parcial B
+- Base `53bde0fe2592c6db5706064e986b8199cc6f8462`; rama `chatgpt/RDR-016-captura`, commit `2f49e689b54e7ec0edb842795091b3f70eade02d`, verificado en remoto. Cuatro pruebas nuevas PASS. Suite Windows: 275 pruebas, 263 pasan, 8 omitidas, 2 fallos y 2 errores idénticos a la base limpia (271: 259 pasan, 8 omitidas, 2 fallos y 2 errores). Ninguna prueba antigua modificada. La captura diaria conserva la página por defecto, no sustituye el cierre paginado de RDR-012. `docs/OPERACION.md` documenta el Programador; no se creó la tarea. Parte A pendiente, reintento autorizado en la misma PC; todavía no se confirmó arranque.
+
+---
