@@ -158,11 +158,32 @@ def _write(output, started, capture):
     return destination
 
 
+def _write_evaluation(output, started, routes):
+    stamp = started.strftime('%Y%m%dT%H%M%SZ')
+    destination = output / stamp
+    if destination.exists() or destination.is_symlink():
+        raise FileExistsError(destination)
+    # Stage outside the scanned directory so the evaluator never sees half a pair.
+    with tempfile.TemporaryDirectory(prefix='.radar-pair-', dir=output.parent) as work:
+        staging = Path(work) / stamp
+        staging.mkdir(mode=0o700)
+        for name in ('episodes', 'results'):
+            payload = routes[f'/api/{name}']['json']
+            with (staging / f'{name}.json').open(
+                    'x', encoding='utf-8', newline='\n') as stream:
+                json.dump(payload, stream, ensure_ascii=False, allow_nan=False, indent=2)
+                stream.write('\n')
+        staging.rename(destination)
+    return destination
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', required=True, type=int, help='Puerto local en el que escucha el Radar.')
     parser.add_argument('--output-dir', type=Path, default=default_output(),
                         help='Carpeta privada fuera del repo; opcional.')
+    parser.add_argument('--formato-evaluacion', action='store_true',
+                        help='Guarda además el par JSON para evaluación si la captura está completa.')
     args = parser.parse_args(argv)
     if not 1 <= args.port <= 65535:
         parser.error('--port debe estar entre 1 y 65535')
@@ -182,6 +203,19 @@ def main(argv=None):
     except OSError:
         print('No se pudo guardar la captura local.', file=sys.stderr)
         return 2
+    if args.formato_evaluacion and ok and routes['/api/episodes']['json']['complete'] is True:
+        try:
+            _write_evaluation(args.output_dir.resolve(), started, routes)
+        except OSError as exc:
+            capture['evaluation_export_error'] = (
+                'destination_exists' if isinstance(exc, FileExistsError) else 'write_failed'
+            )
+            try:
+                _write(args.output_dir, started, capture)
+            except OSError:
+                pass  # The first diagnostic file still exists.
+            print('No se pudo guardar el par de evaluación; se conservó la captura.', file=sys.stderr)
+            return 2
     print(destination)
     return 0 if ok else 1
 

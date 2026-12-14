@@ -40,3 +40,6 @@ py -3 -B tools/respaldo.py restaurar 'E:\RadarRespaldo\radar-2026-12-12.sqlite' 
 ```
 
 El destino requiere enlaces duros locales (NTFS en Windows, o un sistema compatible); si falla en exFAT o en un recurso de red, usa primero un directorio privado en NTFS. Comprueba `$LASTEXITCODE` tras cada paso y no continúes ante un fallo. No copies un SQLite abierto con el Explorador, no borres los archivos auxiliares y no pruebes sobre la base real. Verifica con datos sintéticos o copia autorizada aislada una restauración a ruta nueva, conservando la anterior. Usa almacenamiento privado cifrado y mantén otra copia fuera del mismo disco. La herramienta no purga ni sobreescribe copias. No se probó el reinicio de Windows ni Safari físico.
+
+Para guardar pares para RDR-012, añade `--formato-evaluacion` al comando (o a sus argumentos en el Programador); solo con `ok` y episodios completos se crea `YYYYMMDDTHHMMSSZ/episodes.json` y `results.json`.
+Lee esas carpetas con `tools/evaluacion.py`; una captura incompleta queda en el JSON de diagnóstico y un fallo al exportar se anota allí (salida 2). El par diario no sustituye la conciliación del cierre.
