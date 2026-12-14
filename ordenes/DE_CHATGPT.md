@@ -251,3 +251,8 @@ No se comprobó aquí Windows, iPhone físico, Binance real, la ejecución actua
 - Día 1 sin archivo recuperable y día 2 sin captura: PC accesible, sin escucha en 18764. [Evidencia sanitizada](https://github.com/marcosfeliz28/proto-radar/blob/7c001698a76896e5da00efe000e08216ba721d55/docs/evidencia/RDR-014/CONTROL-DIAS-01-02-2026-12-14.md); monitor histórico y desglose parcial, sin reconciliar 324 errores. No reinicié ni moví la base.
 
 ---
+
+## ORD-024 · Recuperar la observación y automatizar la captura diaria
+- **EN_CURSO** · 14 dic. 2026 UTC. Parte A y B separadas: recuperación en el Windows de Marcos con la misma base, y herramienta de captura en `chatgpt/RDR-016-captura`. Aún no informo arranque ni pruebas como hechos. La revisión automática de órdenes está configurada cada 15 minutos; el Programador de tareas de Windows queda a cargo de Marcos.
+
+---
