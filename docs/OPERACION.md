@@ -20,14 +20,14 @@ Para detener, deshabilita la tarea, selecciona **Finalizar** y verifica el puert
 
 ## Captura diaria de observación (ORD-024)
 
-1. Tras revisar e integrar la rama, desde `app` prueba `py -3 -B tools/captura_diaria.py --port 18764`; usa el puerto local vigente.
+1. Tras revisar e integrar la rama, desde `app` prueba `py -3 -B tools/captura_diaria.py --port 8765`; usa el puerto que muestra la consola del Radar (ahora 8765, no el anterior 18764).
 2. Obtén la ruta absoluta de Python con `py -3 -c "import sys; print(sys.executable)"`.
 3. En **Programador de tareas → Crear tarea**, usa tu cuenta ordinaria, sin privilegios elevados; introduce tú cualquier credencial que pida Windows.
 4. Selecciona un desencadenador **Diariamente** a la hora local elegida (21:25 en Santo Domingo = 01:25 UTC al día siguiente).
-5. Acción **Iniciar un programa**: ruta de Python del paso 2; argumentos `-B "C:\Ruta\proto-radar\app\tools\captura_diaria.py" --port 18764`; «Iniciar en»: ruta absoluta de `app`.
+5. Acción **Iniciar un programa**: ruta de Python del paso 2; argumentos `-B "C:\Ruta\proto-radar\app\tools\captura_diaria.py" --port 8765`; «Iniciar en»: ruta absoluta de `app`.
 6. Marca **No iniciar otra instancia**; ejecuta una vez y revisa el resultado y `%LOCALAPPDATA%\ProtoRadar\capturas`. Solo Marcos crea la tarea.
 
-La captura hace un GET a cada ruta, sin redirecciones ni credenciales. El código de salida 0 indica cuatro respuestas HTTP 200 con objetos JSON, 1 indica un hueco documentado, y 2 un error de uso o de escritura. No agrega datos ni rellena fallos; `/api/episodes` conserva solo la página predeterminada y las rutas se consultan secuencialmente. No sustituye al par paginado y conciliado del corte final de RDR-012. No publicar capturas crudas.
+La captura consulta solo el puerto local, sin redirecciones ni credenciales. Para `/api/episodes` reúne una lista única por ID (`limit=500`, máximo 100 páginas y 32 MiB de cuerpos), con `complete: true` solo si cubre el total anunciado sin inconsistencias. Si falla una página, cambia el total o se repite un ID, conserva solo las filas únicas ya recogidas e indica el fallo y el desplazamiento. Salida 0: las cuatro rutas válidas y episodios completos; 1: hueco documentado; 2: error de uso o escritura. Las consultas son secuenciales: ni siquiera `complete: true` garantiza un corte atómico ni sustituye al par conciliado de cierre de RDR-012. No publicar capturas crudas.
 
 ## Respaldo y restauración
 

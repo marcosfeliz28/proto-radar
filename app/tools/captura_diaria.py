@@ -11,6 +11,9 @@ from pathlib import Path
 
 ROUTES = ('/health', '/api/state', '/api/episodes', '/api/results')
 MAX_BYTES = 16 * 1024 * 1024
+EPISODE_PAGE_SIZE = 500
+MAX_EPISODE_PAGES = 100
+MAX_EPISODE_BYTES = 32 * 1024 * 1024
 _SECRET_FIELDS = {
     'authorization', 'cookie', 'setcookie', 'credentials', 'password', 'passwd',
     'apikey', 'secret', 'apisecret', 'lansecret', 'lankey', 'lantoken',
@@ -35,7 +38,7 @@ def _utc():
     return datetime.now(timezone.utc)
 
 
-def _capture_route(port, route):
+def _capture_route(port, route, *, max_bytes=MAX_BYTES, with_bytes=False):
     # No URL externa, proxy de entorno, navegación, cookies ni redirecciones.
     connection = http.client.HTTPConnection('127.0.0.1', port, timeout=5)
     code = None
@@ -45,13 +48,16 @@ def _capture_route(port, route):
             code = response.status
             if code != 200:
                 return {'code': code, 'error': 'http_status'}
-            raw = response.read(MAX_BYTES + 1)
-            if len(raw) > MAX_BYTES:
+            raw = response.read(max_bytes + 1)
+            if len(raw) > max_bytes:
                 return {'code': code, 'error': 'response_too_large'}
         body = json.loads(raw, parse_constant=_invalid_constant, parse_float=_finite_float)
         if not isinstance(body, dict):
             return {'code': code, 'error': 'invalid_json'}
-        return {'code': code, 'json': _public(body)}
+        result = {'code': code, 'json': _public(body)}
+        if with_bytes:
+            result['received_bytes'] = len(raw)
+        return result
     except TimeoutError:
         return {'code': code, 'error': 'timeout'}
     except ConnectionRefusedError:
@@ -62,6 +68,61 @@ def _capture_route(port, route):
         return {'code': code, 'error': 'connection_or_protocol'}
     finally:
         connection.close()
+
+
+def _capture_episodes(port):
+    route = '/api/episodes'
+    merged = {'episodes': [], 'complete': False}
+    report = {'code': None, 'json': merged}
+    seen = set()
+    remaining = MAX_EPISODE_BYTES
+
+    def incomplete(error, offset, code):
+        report.update(error=error, failed_offset=offset, failed_code=code)
+        return report
+
+    for page in range(MAX_EPISODE_PAGES):
+        offset = page * EPISODE_PAGE_SIZE
+        if not remaining:
+            return incomplete('episodes_bytes_limit', offset, None)
+        response = _capture_route(
+            port, f'{route}?limit={EPISODE_PAGE_SIZE}&offset={offset}',
+            max_bytes=min(MAX_BYTES, remaining), with_bytes=True,
+        )
+        if page == 0:
+            report['code'] = response['code']
+        if 'error' in response:
+            error = response['error']
+            if error == 'response_too_large' and remaining <= MAX_BYTES:
+                error = 'episodes_bytes_limit'
+            return incomplete(error, offset, response['code'])
+        remaining -= response['received_bytes']
+        body = response['json']
+        total = body.get('total')
+        rows = body.get('episodes')
+        if type(total) is not int or total < 0 or not isinstance(rows, list):
+            return incomplete('episodes_invalid_page', offset, response['code'])
+        if page == 0:
+            merged.update({key: value for key, value in body.items()
+                           if key not in ('episodes', 'complete')})
+        elif total != merged['total']:
+            return incomplete('episodes_total_changed', offset, response['code'])
+        elif any(body.get(key) != merged.get(key) for key in ('schema', 'data_mode')):
+            return incomplete('episodes_page_metadata_changed', offset, response['code'])
+        if len(rows) != min(EPISODE_PAGE_SIZE, total - offset):
+            return incomplete('episodes_inconsistent_page_size', offset, response['code'])
+        for row in rows:
+            if not isinstance(row, dict) or not isinstance(row.get('id'), str) or not row['id']:
+                return incomplete('episodes_invalid_id', offset, response['code'])
+            if row['id'] in seen:
+                return incomplete('episodes_duplicate_id', offset, response['code'])
+            seen.add(row['id'])
+            merged['episodes'].append(row)
+        if len(merged['episodes']) == total:
+            merged['complete'] = True
+            return report
+
+    return incomplete('episodes_pages_limit', MAX_EPISODE_PAGES * EPISODE_PAGE_SIZE, None)
 
 
 def _finite_float(text):
@@ -106,7 +167,11 @@ def main(argv=None):
     if not 1 <= args.port <= 65535:
         parser.error('--port debe estar entre 1 y 65535')
     started = _utc()
-    routes = {route: _capture_route(args.port, route) for route in ROUTES}
+    routes = {
+        route: (_capture_episodes(args.port) if route == '/api/episodes'
+                else _capture_route(args.port, route))
+        for route in ROUTES
+    }
     ok = all('error' not in result for result in routes.values())
     capture = {
         'schema': 1, 'started_utc': started.isoformat(), 'finished_utc': _utc().isoformat(),

@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -19,6 +20,7 @@ from protoradar.scanner import Scanner
 from protoradar.server import make_server
 from protoradar.storage import Store
 from tests import fake_binance
+from tests import test_results_v4
 from tools import captura_diaria
 
 SCRIPT = Path(captura_diaria.__file__).resolve()
@@ -64,6 +66,10 @@ class CapturaDiariaTests(unittest.TestCase):
         store.init()
         scanner = Scanner(cfg, BinanceClient(cfg, store), store, Telegram(Config()))
         scanner.scan_once()
+        self.store = store
+        now = int(time.time() * 1000)
+        for index in range(503):
+            test_results_v4.ResultsV4Tests.add(self, f'FAKE{index}USDT', now - index)
         radar_port = self.serve(make_server(cfg, scanner, store))
         code, capture = self.capture(radar_port)
         self.assertEqual(code, 0)
@@ -74,7 +80,10 @@ class CapturaDiariaTests(unittest.TestCase):
         self.assertTrue(all(v['code'] == 200 for v in routes.values()))
         self.assertTrue(routes['/health']['json']['ok'])
         self.assertIn('rows', routes['/api/state']['json'])
-        self.assertIn('episodes', routes['/api/episodes']['json'])
+        episodes = routes['/api/episodes']['json']
+        self.assertTrue(episodes['complete'])
+        self.assertGreaterEqual(episodes['total'], 503)
+        self.assertEqual(len({row['id'] for row in episodes['episodes']}), episodes['total'])
         self.assertIn('coverage', routes['/api/results']['json'])
 
     def test_stopped_server_still_leaves_gap(self):
@@ -112,12 +121,70 @@ class CapturaDiariaTests(unittest.TestCase):
 
         code, capture = self.capture(self.serve(ThreadingHTTPServer(('127.0.0.1', 0), Handler)))
         self.assertEqual(code, 1)
-        self.assertEqual(seen, [(path, None, None) for path in captura_diaria.ROUTES])
+        self.assertEqual(seen, [
+            ('/health', None, None), ('/api/state', None, None),
+            ('/api/episodes?limit=500&offset=0', None, None), ('/api/results', None, None),
+        ])
         routes = capture['routes']
         self.assertEqual(routes['/api/state'], {'code': 302, 'error': 'http_status'})
         self.assertEqual(routes['/api/results'], {'code': 200, 'error': 'invalid_json'})
         self.assertEqual(routes['/health']['json'], {'ok': True, 'nested': [{'safe': 42}]})
         self.assertNotIn('DO_NOT_SAVE', json.dumps(capture))
+
+    def test_changing_total_keeps_only_unique_collected_rows(self):
+        seen = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *_):
+                pass
+
+            def do_GET(self):
+                seen.append(self.path)
+                if self.path == '/api/episodes?limit=500&offset=0':
+                    body = dict(total=501, episodes=[{'id': str(i)} for i in range(500)])
+                elif self.path == '/api/episodes?limit=500&offset=500':
+                    body = dict(total=502, episodes=[{'id': '499'}, {'id': '500'}])
+                else:
+                    body = {'ok': True}
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps(body).encode())
+
+        code, capture = self.capture(self.serve(ThreadingHTTPServer(('127.0.0.1', 0), Handler)))
+        self.assertEqual(code, 1)
+        self.assertFalse(capture['ok'])
+        episodes = capture['routes']['/api/episodes']
+        self.assertEqual(episodes['error'], 'episodes_total_changed')
+        self.assertEqual((episodes['failed_offset'], episodes['failed_code']), (500, 200))
+        self.assertFalse(episodes['json']['complete'])
+        self.assertEqual([row['id'] for row in episodes['json']['episodes']],
+                         [str(i) for i in range(500)])
+        self.assertEqual(seen, ['/health', '/api/state', '/api/episodes?limit=500&offset=0',
+                                '/api/episodes?limit=500&offset=500', '/api/results'])
+
+    def test_duplicate_id_with_stable_total_is_incomplete(self):
+        first = {'code': 200, 'received_bytes': 10,
+                 'json': {'total': 501, 'episodes': [{'id': str(i)} for i in range(500)]}}
+        last = {'code': 200, 'received_bytes': 10,
+                'json': {'total': 501, 'episodes': [{'id': '499'}]}}
+        with patch.object(captura_diaria, '_capture_route', side_effect=[first, last]):
+            result = captura_diaria._capture_episodes(1)
+        self.assertFalse(result['json']['complete'])
+        self.assertEqual(len(result['json']['episodes']), 500)
+        self.assertEqual(result['error'], 'episodes_duplicate_id')
+
+    def test_pagination_budgets_stop_before_more_requests(self):
+        first = {'code': 200, 'received_bytes': 10,
+                 'json': {'total': 501, 'episodes': [{'id': str(i)} for i in range(500)]}}
+        for cap, error in [('MAX_EPISODE_PAGES', 'episodes_pages_limit'),
+                           ('MAX_EPISODE_BYTES', 'episodes_bytes_limit')]:
+            with self.subTest(cap=cap), patch.object(captura_diaria, cap,
+                                                     1 if cap.endswith('PAGES') else 10):
+                with patch.object(captura_diaria, '_capture_route', return_value=first) as request:
+                    result = captura_diaria._capture_episodes(1)
+                self.assertEqual(request.call_count, 1)
+                self.assertEqual(result['error'], error)
+                self.assertFalse(result['json']['complete'])
 
     def test_default_output_is_outside_checkout(self):
         with patch.dict(os.environ, {'LOCALAPPDATA': str(self.root)}):
