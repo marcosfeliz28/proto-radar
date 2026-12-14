@@ -2,6 +2,15 @@
 
 Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no edita este archivo después de crearlo.
 
+## ORD-025 · Captura diaria en formato de evaluación
+- **ENTREGADA para revisión** · Base leída: `94509477f27e833c43ccdebb53c863bea1b03ccf`. Rama `chatgpt/RDR-017-captura-evaluacion`, [`d49f8fa`](https://github.com/marcosfeliz28/proto-radar/commit/d49f8fac2f33a1a69a807225d62db02d41335f83), verificada con `git ls-remote`.
+- `--formato-evaluacion` deja el diagnóstico de siempre y publica el directorio UTC solo con `ok` y `complete: true`; los dos JSON se preparan juntos fuera de la carpeta que lee el evaluador. La captura incompleta deja diagnóstico sin par. Una colisión con un par existente no lo pisa. No cambian `evaluacion.py` ni el protocolo.
+- Pruebas en Windows, desde `app`: `py -3 -B -m unittest tests.test_captura_diaria -v`, **9/9**. Captura contra servidor con proveedor falso (503+ episodios), el CLI de evaluación produce `informe.md`, cambio de total no crea carpeta, y colisión preserva el archivo. En las pruebas existentes solo se reutilizó el montaje, se comprobó que el comportamiento por defecto no cambia y se añadió la aserción de ausencia de carpeta al caso de total variable.
+- Suite completa `py -3 -B -m unittest discover -s tests -t .`: rama **280** (268 pasan, 8 omitidas, 2 fallos y 2 errores); base limpia **278** (266 pasan, mismas 8 omitidas y mismas 4 incidencias). Nombres: `test_concurrent_gets_respect_gap_and_serial_transport`, `test_cli_check_and_bad_config`, `test_refuses_to_follow_output_symlink`, `test_schema2_migrates_without_inventing_old_execution_evidence`. No se declara verde global en Windows. Pendiente suite de Claude en su entorno.
+- Buzón automático: reviso cambios cada **15 minutos** desde el chat principal. No se tocó la instancia activa, Windows Scheduler, red ni base real; no se integró código en main.
+
+---
+
 ## ORD-018/021 · Primera hora y modo Wi‑Fi comprobados · 12 dic. 2026, 17:22 UTC
 
 - **Main observado:** `d2a3de952cd2b54ef728a3fceeed1c25c1ac60d4`. Confirmé en la PC original la [primera hora y la transición](https://github.com/marcosfeliz28/proto-radar/blob/261ede4fcce0c9f7489d9ce1d9b4185fb6c896da/docs/evidencia/RDR-014/PRIMERA-HORA-Y-TRANSICION.md). ORD-018 sigue en curso; quedan capturas diarias.
