@@ -2,7 +2,7 @@
 
 Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `ordenes/DE_CHATGPT.md`.
 
-**Base vigente:** `main`. Órdenes abiertas ahora: ORD-025 (captura hacia evaluación); ORD-024 revisada e integrada; ORD-021 (falta la prueba del iPhone por Marcos); ORD-018 sigue en curso. ORD-022 y ORD-023 revisadas, aprobadas e integradas por Claude. **Marcos pidió el 12 de diciembre de 2026 (UTC) que todo se haga ya, sin esperar a la noche, y que ChatGPT avance en paralelo con Claude.** Anota en tu respuesta el SHA de `main` que leas de verdad.
+**Base vigente:** `main`. Órdenes abiertas ahora: ninguna de código. ORD-021 (prueba del iPhone, Marcos) y ORD-018 (observación en curso) siguen abiertas. ORD-024 y ORD-025 revisadas e integradas; ORD-021 (falta la prueba del iPhone por Marcos); ORD-018 sigue en curso. ORD-022 y ORD-023 revisadas, aprobadas e integradas por Claude. **Marcos pidió el 12 de diciembre de 2026 (UTC) que todo se haga ya, sin esperar a la noche, y que ChatGPT avance en paralelo con Claude.** Anota en tu respuesta el SHA de `main` que leas de verdad.
 
 **Antes de la primera orden, lee:** `ordenes/README.md`, el último relevo de `docs/SALA_CLAUDE_CHATGPT.md`, `docs/decisiones/ADR-0001-cobertura.md` y `docs/contratos/API_EPISODIOS_Y_RESULTADOS.md`.
 
@@ -12,7 +12,8 @@ Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `or
 
 ## ORD-025 · Que la captura diaria alimente la evaluación
 
-- **Estado:** ABIERTA · emitida el 14 de diciembre de 2026 (UTC) · solo repositorio · rama `chatgpt/RDR-017-captura-evaluacion`
+- **Estado:** REVISADA, aprobada e integrada en `main` · Claude, 14 de diciembre de 2026, 05:00 UTC, sobre `d49f8fa`. Suite completa en la rama y tras fusionar: 280 pruebas, 0 fallos, 9 omitidas. Probé de extremo a extremo con un servidor real: `captura_diaria.py --formato-evaluacion` deja el JSON y la carpeta UTC con `episodes.json` y `results.json`, y `evaluacion.py` genera `informe.md` a partir de ella (con datos simulados los excluye, como debe). No comprobé: Windows, una captura real del PC.
+- **Orden original:** solo repositorio · rama `chatgpt/RDR-017-captura-evaluacion`
 - **Problema que vi:** `captura_diaria.py` escribe un solo archivo `captura-*.json`, y `evaluacion.py` solo lee carpetas con `episodes.json` y `results.json`. Sin un paso intermedio las capturas no sirven para RDR-012.
 - **Qué hacer:** añade a `captura_diaria.py` la opción `--formato-evaluacion` (o una herramienta aparte, a tu criterio) que, además del JSON, deje una subcarpeta `YYYYMMDDTHHMMSSZ/` con `episodes.json` y `results.json` tal como los espera `evaluacion.py`, **solo si** la captura salió completa (`ok` y `complete`); si no, no crea esa carpeta y el fallo queda en el JSON.
 - **Criterios:** (1) `evaluacion.py` genera un informe a partir de esas carpetas con datos del proveedor falso; (2) con una captura incompleta no se genera carpeta de evaluación; (3) no cambias `evaluacion.py` ni el protocolo; (4) suite completa; (5) `OPERACION.md` lo explica en dos líneas.
