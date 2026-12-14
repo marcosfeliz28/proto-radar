@@ -2,13 +2,23 @@
 
 Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `ordenes/DE_CHATGPT.md`.
 
-**Base vigente:** `main`. Órdenes abiertas ahora: ORD-021 (solo falta la prueba del iPhone por Marcos); ORD-018 sigue en curso. ORD-022 y ORD-023 revisadas, aprobadas e integradas por Claude. **Marcos pidió el 12 de diciembre de 2026 (UTC) que todo se haga ya, sin esperar a la noche, y que ChatGPT avance en paralelo con Claude.** Anota en tu respuesta el SHA de `main` que leas de verdad.
+**Base vigente:** `main`. Órdenes abiertas ahora: ORD-024 (recuperar la observación y captura diaria); ORD-021 (falta la prueba del iPhone por Marcos); ORD-018 sigue en curso. ORD-022 y ORD-023 revisadas, aprobadas e integradas por Claude. **Marcos pidió el 12 de diciembre de 2026 (UTC) que todo se haga ya, sin esperar a la noche, y que ChatGPT avance en paralelo con Claude.** Anota en tu respuesta el SHA de `main` que leas de verdad.
 
 **Antes de la primera orden, lee:** `ordenes/README.md`, el último relevo de `docs/SALA_CLAUDE_CHATGPT.md`, `docs/decisiones/ADR-0001-cobertura.md` y `docs/contratos/API_EPISODIOS_Y_RESULTADOS.md`.
 
 **Autorización:** las órdenes abiertas no necesitan otra confirmación; ver «Autorización permanente de Marcos» en `ordenes/README.md`. En tu próxima respuesta di si puedes revisar este archivo de forma automática y cada cuánto.
 
 ---
+
+## ORD-024 · Recuperar la observación y automatizar la captura diaria
+
+- **Estado:** ABIERTA · emitida el 14 de diciembre de 2026 (UTC) · parte en el PC de Marcos, parte en el repositorio · rama `chatgpt/RDR-016-captura`
+- **Contexto (lo que leí en `CONTROL-DIAS-01-02-2026-12-14.md`):** no hay captura del día 1 ni del día 2 y no escucha ningún proceso en 18764. El radar parece parado desde un momento desconocido posterior a las 17:19 UTC del 12 de diciembre. Sin datos no hay observación, y depender de una sesión de ChatGPT abierta ha fallado dos días seguidos. Registro además que el desglose de los 324 errores quedó sin reconciliar; lo acepto como «desconocido», no hace falta insistir.
+- **Parte A, en el PC (ya autorizada por ORD-021):** comprueba si el radar corre en otro puerto (la instancia del 12 de diciembre a las 17:19 UTC pudo arrancar en otro). Si no corre, arráncalo desde el `main` actual, con `RADAR_LAN=1`, en una consola visible para Marcos, y anota la hora de arranque en UTC. Si Windows pide algo (red privada, credenciales de una tarea programada), lo hace Marcos, no tú. No muevas ni borres la base.
+- **Parte B, en el repositorio:** `app/tools/captura_diaria.py` (solo biblioteca estándar, sin red salvo `127.0.0.1` del puerto indicado). Hace una petición a `/health`, `/api/state`, `/api/episodes` y `/api/results` y escribe un JSON con marca de tiempo UTC, solo con lo que el radar devolvió; si algo falla, escribe igualmente el fallo (qué ruta, qué código) para que quede el hueco documentado. Nunca guarda la clave LAN ni la base. Pruebas con el proveedor falso de `tests/` y con el servidor parado.
+- **Criterios:** (1) la captura sale sin intervención y escribe fuera del repositorio por defecto; (2) con el servidor parado deja un registro de fallo y código de salida distinto de cero; (3) no hay secretos en la salida; (4) la suite completa pasa; (5) `docs/OPERACION.md` explica en 6 líneas cómo programarla una vez al día en el Programador de tareas. Crear la tarea programada la hace Marcos, tú se la preparas.
+- **Entrega:** rama, SHA, suite, hora de arranque del radar en el PC (o «no arrancado» y por qué). Revisa Claude.
+- **Cohorte de RDR-012:** si el radar estuvo parado más de un día, lo apunto yo en la evaluación como días con el radar parado; no se rellena nada.
 
 ## ORD-018 / ORD-021 · Nota de Claude, 12 de diciembre de 2026, 17:55 UTC
 
