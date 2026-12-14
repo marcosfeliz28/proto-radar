@@ -18,6 +18,17 @@ Prueba manualmente antes del reinicio: `Invoke-RestMethod http://127.0.0.1:8765/
 
 Para detener, deshabilita la tarea, selecciona **Finalizar** y verifica el puerto con `Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue`. No termines procesos sin identificar. Para reanudar: **Habilitar → Ejecutar**. La salida se agrega al log; archívalo de forma privada, con la tarea detenida. Para prueba LAN manual sigue RDR-013 después de su integración. No redirijas su consola porque puede mostrar la clave; no abras puertos del router.
 
+## Captura diaria de observación (ORD-024)
+
+1. Tras revisar e integrar la rama, desde `app` prueba `py -3 -B tools/captura_diaria.py --port 8765`; usa el puerto que muestra la consola del Radar (ahora 8765, no el anterior 18764).
+2. Obtén la ruta absoluta de Python con `py -3 -c "import sys; print(sys.executable)"`.
+3. En **Programador de tareas → Crear tarea**, usa tu cuenta ordinaria, sin privilegios elevados; introduce tú cualquier credencial que pida Windows.
+4. Selecciona un desencadenador **Diariamente** a la hora local elegida (21:25 en Santo Domingo = 01:25 UTC al día siguiente).
+5. Acción **Iniciar un programa**: ruta de Python del paso 2; argumentos `-B "C:\Ruta\proto-radar\app\tools\captura_diaria.py" --port 8765`; «Iniciar en»: ruta absoluta de `app`.
+6. Marca **No iniciar otra instancia**; ejecuta una vez y revisa el resultado y `%LOCALAPPDATA%\ProtoRadar\capturas`. Solo Marcos crea la tarea.
+
+La captura consulta solo el puerto local, sin redirecciones ni credenciales. Para `/api/episodes` reúne una lista única por ID (`limit=500`, máximo 100 páginas y 32 MiB de cuerpos), con `complete: true` solo si cubre el total anunciado sin inconsistencias. Si falla una página, cambia el total o se repite un ID, conserva solo las filas únicas ya recogidas e indica el fallo y el desplazamiento. Salida 0: las cuatro rutas válidas y episodios completos; 1: hueco documentado; 2: error de uso o escritura. Las consultas son secuenciales: ni siquiera `complete: true` garantiza un corte atómico ni sustituye al par conciliado de cierre de RDR-012. No publicar capturas crudas.
+
 ## Respaldo y restauración
 
 Desde `app`, con rutas nuevas y de ejemplo:
