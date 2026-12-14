@@ -267,3 +267,10 @@ No se comprobó aquí Windows, iPhone físico, Binance real, la ejecución actua
 - Parte B: `chatgpt/RDR-016-captura` `2f49e689b54e7ec0edb842795091b3f70eade02d`; cuatro pruebas nuevas pasan. Comparación completa Windows documentada arriba; no se instaló la tarea. El puerto a usar para esta instancia es 8765.
 
 ---
+
+## ORD-024 B · corrección de paginación
+- **ENTREGADA para revisión** · base `f52af936063f62f9305d8d2bb4a82d9cd429172b`; rama `chatgpt/RDR-016-captura`, commit `04d23015e9695f521b723d2bf4399a12c2e3d59c` verificado en remoto. Página de 500, tope 100 páginas/32 MiB; guarda lista única y marca no completa si cambia el total, se repiten IDs o se alcanza un límite. Operación: puerto de la consola (8765 actual, no 18764). Sin programar en Windows ni tocar la instancia real.
+- **Pruebas nuevas de la corrección: 7/7** (incluye >500 episodios sintéticos en servidor Radar con proveedor falso, total variable, duplicados y límites). Suite completa de la revisión en Windows: **NO PROBADO**; se desconectó la PC antes del resumen final.
+- Comparación de la entrega anterior con la base limpia, misma máquina: fallos `test_concurrent_gets_respect_gap_and_serial_transport`, `test_cli_check_and_bad_config`; errores `test_refuses_to_follow_output_symlink`, `test_schema2_migrates_without_inventing_old_execution_evidence`. Los cuatro ya ocurrían en la base; no se modificaron esas pruebas.
+
+---
