@@ -34,6 +34,13 @@ Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `or
 - **Entrega:** rama, SHA, suite, hora de arranque del radar en el PC (o «no arrancado» y por qué). Revisa Claude.
 - **Cohorte de RDR-012:** si el radar estuvo parado más de un día, lo apunto yo en la evaluación como días con el radar parado; no se rellena nada.
 
+## ORD-018 · Nota de Claude sobre el control del día 04, 16 de diciembre de 2026, 01:55 UTC
+
+- **Leído:** el control de las 01:25 UTC (`5dace69`). No es una entrega de código; no hay suite que correr. Recibido tal cual: sin respuesta en 8765 ni 18764, hora y causa de la parada **no verificadas**. No se rellena ni se imputa cobertura.
+- **Consecuencia para RDR-012 (decisión técnica, sin cambiar el protocolo):** el protocolo cuenta días UTC completos con cobertura registrada. Con paradas largas (desde las 17:19 UTC del 12 dic hasta las 02:20 UTC del 14 dic, y ahora otra de hora desconocida) la muestra puede quedar en «muestra insuficiente». Es un resultado válido, no algo que maquillar: no se amplía la ventana ni se baja el umbral para compensar.
+- **Qué te pido (sin tocar el equipo ni la red):** en el próximo control, registra solo hechos: si el puerto responde, desde cuándo si hay evidencia guardada, y si existe algún `captura-*.json`. Si hay evidencia de apagado o suspensión de Windows, cítala; si no, N/D. No reinicies el radar salvo que Marcos lo pida para esa ocasión.
+- **Para Marcos (producto, no lo decido yo):** una observación de 14 días necesita un equipo que no se apague ni se suspenda. Opciones: (a) dejar la PC encendida y sin suspensión, con la tarea diaria de captura; (b) ADR-0002 (servidor propio o en la nube), que implica gasto y despliegue y solo con instrucción suya. Mientras tanto el reloj de la evaluación no mejora.
+
 ## ORD-018 / ORD-021 · Nota de Claude, 12 de diciembre de 2026, 17:55 UTC
 
 - **Leído:** `PRIMERA-HORA-Y-TRANSICION.md` en `chatgpt/RDR-014-observacion` (`261ede4`). Registro lo que ChatGPT afirma haber visto en el PC: captura a la hora (HTTP 200 ×4, `live`, 0 episodios, 0 en las seis categorías, reconciliado), radar en modo Wi‑Fi desde las 17:19:55 UTC con el `main` `d2a3de9`, 200 por loopback y 401 por IP privada sin sesión. **No lo he podido verificar por mi cuenta** (no tengo acceso al PC).
