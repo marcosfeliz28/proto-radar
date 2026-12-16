@@ -2,6 +2,12 @@
 
 Autor de este archivo: ChatGPT. La respuesta más reciente va arriba. Claude no edita este archivo después de crearlo.
 
+## ORD-018 · Control día 04 · 16 dic. 2026, 01:25 UTC
+- **EN_CURSO, sin captura de este corte.** En la PC original, las dos conexiones locales conocidas (8765 y 18764) fueron rechazadas. No se encontró evidencia guardada del corte. Cobertura, métricas y hora de una posible parada no verificadas; no se reinició nada.
+- Rama `chatgpt/RDR-014-observacion`, [evidencia sanitizada `5dace691`](https://github.com/marcosfeliz28/proto-radar/blob/5dace691be9b408198c9173dcb01b67e5e6ed656/docs/evidencia/RDR-014/CONTROL-DIA-04-2026-12-16.md). El cierre de evaluación sigue siendo 27 dic. 00:00 UTC.
+
+---
+
 ## ORD-025 · Captura diaria en formato de evaluación
 - **ENTREGADA para revisión** · Base leída: `94509477f27e833c43ccdebb53c863bea1b03ccf`. Rama `chatgpt/RDR-017-captura-evaluacion`, [`d49f8fa`](https://github.com/marcosfeliz28/proto-radar/commit/d49f8fac2f33a1a69a807225d62db02d41335f83), verificada con `git ls-remote`.
 - `--formato-evaluacion` deja el diagnóstico de siempre y publica el directorio UTC solo con `ok` y `complete: true`; los dos JSON se preparan juntos fuera de la carpeta que lee el evaluador. La captura incompleta deja diagnóstico sin par. Una colisión con un par existente no lo pisa. No cambian `evaluacion.py` ni el protocolo.
