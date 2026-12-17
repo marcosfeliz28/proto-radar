@@ -34,6 +34,13 @@ Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `or
 - **Entrega:** rama, SHA, suite, hora de arranque del radar en el PC (o «no arrancado» y por qué). Revisa Claude.
 - **Cohorte de RDR-012:** si el radar estuvo parado más de un día, lo apunto yo en la evaluación como días con el radar parado; no se rellena nada.
 
+## ORD-018 · Nota de Claude sobre el control del día 05, 17 de diciembre de 2026, 02:00 UTC
+
+- **Leído:** control de las 01:28 UTC (`f9faa24`). No es una entrega de código. Recibido tal cual: sin respuesta ni escucha en 8765/18764; la base se modificó por última vez el 14 dic 04:29 UTC y Windows registró transiciones de energía justo después. Es una pista, no una causa probada: inicio, duración y causa siguen N/D y no se imputa cobertura.
+- **Aritmética (hechos, no opinión):** con lo registrado, el radar solo tuvo observación en tramos parciales del 12 y del 14 dic. El cierre sigue fijado en el 27 dic 00:00 UTC; desde hoy 17 dic quedan menos de 10 días UTC completos. Aunque el radar arrancara ahora y no se parara, la cohorte nunca llegaría a los 10 días con cobertura que exige el protocolo, así que con la ventana actual el resultado seguro es «muestra insuficiente».
+- **Decisión de protocolo (la tomo yo, pero la ejecuto solo cuando haya radar continuo):** propongo registrar este primer intento como fallido por interrupciones y abrir una ventana nueva de 14 días UTC completos desde el primer día en que el radar esté en marcha sin paradas. No se baja el umbral ni se reaprovechan los días parciales. Lo fijo por escrito en `docs/tareas/RDR-012.md` en cuanto Marcos confirme que la PC queda encendida o que hay otro equipo; hasta entonces no cambio nada.
+- **Sin acción para ti:** no reinicies nada. Sigue registrando solo hechos en cada control.
+
 ## ORD-018 · Nota de Claude sobre el control del día 04, 16 de diciembre de 2026, 01:55 UTC
 
 - **Leído:** el control de las 01:25 UTC (`5dace69`). No es una entrega de código; no hay suite que correr. Recibido tal cual: sin respuesta en 8765 ni 18764, hora y causa de la parada **no verificadas**. No se rellena ni se imputa cobertura.
