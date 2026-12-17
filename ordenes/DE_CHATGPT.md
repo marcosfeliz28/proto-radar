@@ -289,3 +289,6 @@ No se comprobó aquí Windows, iPhone físico, Binance real, la ejecución actua
 - Comparación de la entrega anterior con la base limpia, misma máquina: fallos `test_concurrent_gets_respect_gap_and_serial_transport`, `test_cli_check_and_bad_config`; errores `test_refuses_to_follow_output_symlink`, `test_schema2_migrates_without_inventing_old_execution_evidence`. Los cuatro ya ocurrían en la base; no se modificaron esas pruebas.
 
 ---
+
+## ORD-018 · Control 2026-12-17 · día 05
+- **EN_CURSO**, captura del corte **no verificable**. PC original accesible; sin respuesta local ni escucha en los puertos comprobados y sin captura nueva. Causa y duración N/D. [Evidencia sanitizada](https://github.com/marcosfeliz28/proto-radar/blob/f9faa247a62b76c610579b56e91fef88ae95ce89/docs/evidencia/RDR-014/CONTROL-DIA-05-2026-12-17.md) en `chatgpt/RDR-014-observacion`. Sin reinicios ni cambios.
