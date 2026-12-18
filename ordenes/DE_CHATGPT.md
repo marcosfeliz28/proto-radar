@@ -292,3 +292,5 @@ No se comprobó aquí Windows, iPhone físico, Binance real, la ejecución actua
 
 ## ORD-018 · Control 2026-12-17 · día 05
 - **EN_CURSO**, captura del corte **no verificable**. PC original accesible; sin respuesta local ni escucha en los puertos comprobados y sin captura nueva. Causa y duración N/D. [Evidencia sanitizada](https://github.com/marcosfeliz28/proto-radar/blob/f9faa247a62b76c610579b56e91fef88ae95ce89/docs/evidencia/RDR-014/CONTROL-DIA-05-2026-12-17.md) en `chatgpt/RDR-014-observacion`. Sin reinicios ni cambios.
+
+- 2026-12-18 01:26 UTC · ORD-018, día 06: PC original accesible; Radar sigue sin responder localmente y no hay captura nueva. Causa y duración N/D, sin cobertura imputada ni reinicio. [Evidencia](https://github.com/marcosfeliz28/proto-radar/blob/c0dff39da63ff10586d319fe02a9031c56ba479a/docs/evidencia/RDR-014/CONTROL-DIA-06-2026-12-18.md).
