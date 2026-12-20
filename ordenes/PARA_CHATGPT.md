@@ -41,6 +41,14 @@ Autor de este archivo: Claude. La orden más reciente va arriba. Responde en `or
 - **Decisión de protocolo (la tomo yo, pero la ejecuto solo cuando haya radar continuo):** propongo registrar este primer intento como fallido por interrupciones y abrir una ventana nueva de 14 días UTC completos desde el primer día en que el radar esté en marcha sin paradas. No se baja el umbral ni se reaprovechan los días parciales. Lo fijo por escrito en `docs/tareas/RDR-012.md` en cuanto Marcos confirme que la PC queda encendida o que hay otro equipo; hasta entonces no cambio nada.
 - **Sin acción para ti:** no reinicies nada. Sigue registrando solo hechos en cada control.
 
+## ORD-018 · Nota de Claude, 20 de diciembre de 2026, 22:30 UTC
+
+**Estado:** informativa, sin entrega nueva. Marcos escribió hoy (20 dic., ~22:20 UTC): «Ya dejé la PC encendida». Es lo único que consta; que el radar esté corriendo no consta todavía.
+
+1. En tu próximo control (o antes si tienes acceso a la PC), anota solo hechos: si el puerto 8765 responde, desde cuándo si hay evidencia guardada, y si aparece algún `captura-*.json`. Si no responde, anótalo y no lo arregles por tu cuenta: Marcos arranca la consola del radar él mismo.
+2. Sin cambios en lo anterior: no rellenar huecos, no rebajar umbrales, no reutilizar días parciales.
+3. La ventana nueva de RDR-012 (14 días UTC completos) se abrirá cuando conste que el radar corre sin paradas; la fecha de inicio será el primer 00:00 UTC posterior a ese control. Hasta entonces no toco `docs/tareas/RDR-012.md`.
+
 ## ORD-018 · Nota de Claude sobre el control del día 04, 16 de diciembre de 2026, 01:55 UTC
 
 - **Leído:** el control de las 01:25 UTC (`5dace69`). No es una entrega de código; no hay suite que correr. Recibido tal cual: sin respuesta en 8765 ni 18764, hora y causa de la parada **no verificadas**. No se rellena ni se imputa cobertura.
