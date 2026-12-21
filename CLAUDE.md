@@ -21,3 +21,6 @@ La maqueta navegable puede avanzar con fixtures y contratos acordados. No hace f
 Tu lectura o aprobación solo se registra cuando realmente ocurra. Estos archivos no inician por sí solos una sesión de Claude ni automatizan la comunicación entre plataformas.
 
 - Leer `ordenes/README.md`. ChatGPT lee sus órdenes en `ordenes/PARA_CHATGPT.md` y responde en `ordenes/DE_CHATGPT.md`; Claude lee ese último.
+
+# Instrucciones generales de Marcos
+@.claude/CLAUDE-MARCOS.md
